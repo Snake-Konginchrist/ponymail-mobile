@@ -12,6 +12,8 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
 </p>
 
+![Unified inbox, message view and dark theme, shown with sample mail](docs/images/screens.png)
+
 PonyMail Mobile brings school, work and personal mail together. It signs in to each mailbox over standard IMAP and SMTP, so you can read, search and reply from one app instead of installing one for every provider.
 
 ## Why PonyMail

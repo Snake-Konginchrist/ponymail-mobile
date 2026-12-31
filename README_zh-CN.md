@@ -12,6 +12,8 @@
   <a href="LICENSE"><img alt="许可证：MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
 </p>
 
+![统一收件箱、邮件详情和深色主题，图中为示例邮件](docs/images/screens_zh.png)
+
 小马邮箱移动版把学校、工作和个人邮件放在一起。它通过标准的 IMAP 和 SMTP 登录各个邮箱，看信、搜索和回复都在一个应用里完成，不必为每家邮箱各装一个应用。
 
 ## 为什么用小马邮箱

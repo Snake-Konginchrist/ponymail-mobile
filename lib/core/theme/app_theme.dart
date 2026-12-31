@@ -43,7 +43,10 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: surfaceTint,
+        // 浅蓝底色只适合浅色主题，深色主题下会让浅色文字看不清。
+        backgroundColor: scheme.brightness == Brightness.light
+            ? surfaceTint
+            : scheme.surfaceContainerHigh,
         selectedColor: scheme.primary.withValues(alpha: 0.16),
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
