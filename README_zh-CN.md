@@ -1,24 +1,44 @@
-# PonyMail Mobile
+<p align="center"><img src="assets/pony.png" width="112" alt="小马邮箱图标"></p>
 
-[English](README.md) | 简体中文
+<h1 align="center">小马邮箱移动版</h1>
 
-[![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?logo=flutter&logoColor=white)](https://flutter.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+<p align="center"><b>把所有邮箱装进一个亲切的收件箱，支持 Android 和 iOS。</b></p>
 
-PonyMail Mobile 是一款使用 Flutter 构建的 Android 和 iOS 邮件客户端。你可以在统一收件箱中管理多个账户的邮件，使用本地缓存、附件管理和批量操作功能。
+<p align="center"><a href="README.md">English</a> | 简体中文</p>
 
-## 特性
+<p align="center">
+  <a href="https://flutter.dev"><img alt="Flutter" src="https://img.shields.io/badge/Flutter-%2302569B.svg?logo=flutter&logoColor=white"></a>
+  <img alt="平台：Android 和 iOS" src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS-blue.svg">
+  <a href="LICENSE"><img alt="许可证：MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+</p>
 
-- 多账户管理与安全凭据存储
-- IMAP / SMTP 账户接入与自动发现配置
-- 统一收件箱与多文件夹浏览
-- 基于 Drift / SQLite 的本地邮件缓存
-- HTML 邮件正文渲染
-- 附件下载、打开、缓存与清理
-- 定时发送与计划队列恢复
-- 实时同步入口与通知偏好配置
-- 邮件列表多选、批量移动、批量删除、批量已读/未读、批量星标
-- 中英文国际化
+小马邮箱移动版把学校、工作和个人邮件放在一起。它通过标准的 IMAP 和 SMTP 登录各个邮箱，看信、搜索和回复都在一个应用里完成，不必为每家邮箱各装一个应用。
+
+## 为什么用小马邮箱
+
+- **所有账户，一个收件箱。** 可以同时查看全部账户的新邮件，也可以切换到单个账户和它的文件夹。
+- **支持标准邮箱。** 只要邮箱允许用密码或授权码登录 IMAP 就能添加。常见服务商的服务器点一下就能填好，你也可以自己填写。
+- **没有中转服务器。** 应用直接连接你的邮箱服务商。密码保存在系统的安全存储中，邮件缓存在你的手机上。
+- **为日常收发而做。** 写信时自动保存草稿，回信会归入原来的会话，批量操作可以快速清理收件箱。
+- **开源，支持两种语言。** 应用和文档都提供简体中文和英文。
+
+## 功能
+
+- 统一收件箱、带未读数的文件夹，以及本地和服务器搜索
+- 标为已读、星标、移动和删除，支持单封和批量操作
+- 应用运行时通过 IMAP IDLE 接收新邮件并发出通知
+- 写信支持附件、简单格式、各账户签名和定时发送
+- 显示 HTML 邮件，下载和打开附件，清理附件缓存
+- 浅色和深色主题，跟随系统切换
+
+## 使用前请了解
+
+- **登录方式：** 暂不支持 OAuth，强制使用 OAuth 的邮箱无法添加。
+- **应用关闭时：** 不会接收新邮件，到期的定时邮件会在下次打开应用时发送。
+- **邮件列表：** 每个文件夹显示最新的 50 封，更早的邮件请用搜索查找。
+- **尚未提供：** 转发、全部回复、引用原文，以及打开邮件后自动标为已读。
+- **远程图片：** HTML 邮件中的图片会自动加载，发件人可能因此得知你打开了邮件。
+- **发布：** 目前没有应用商店版本。Android 正式构建仍使用调试签名，分发前需要重新签名。
 
 ## 技术栈
 
@@ -41,7 +61,7 @@ lib/
 ├── core/            # 常量、主题、扩展、基础工具
 ├── data/            # 数据层：数据库、模型、仓库、服务
 │   ├── database/    # Drift 表、映射与数据库读写
-│   ├── datasources/ # 本地与远程数据源
+│   ├── datasources/ # 远程数据源
 │   ├── models/      # Freezed/JSON 模型
 │   ├── repositories/
 │   └── services/
@@ -70,7 +90,7 @@ lib/
 先配置 Flutter 和目标平台的开发工具链，运行 `flutter doctor -v` 检查环境。
 
 ```bash
-git clone https://github.com/sihuangtech/ponymail-mobile.git
+git clone https://github.com/Snake-Konginchrist/ponymail-mobile.git
 cd ponymail-mobile
 flutter pub get
 ```
@@ -112,10 +132,18 @@ flutter test
 - 邮件协议能力基于 `enough_mail`，本地数据持久化使用 Drift。
 - UI 与状态管理主要组织在 `lib/presentation` 下，业务读写集中在 `lib/data`。
 
+## 相关项目
+
+[小马邮箱桌面版](https://github.com/Snake-Konginchrist/ponymail-desktop)是独立的 macOS 和 Windows 客户端。
+
+## 参与开发
+
+欢迎提交问题和代码。提交代码前请运行 `flutter analyze` 和 `flutter test`，公开的内容中请删除密码、邮件内容和个人邮箱地址。
+
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=sihuangtech/ponymail-mobile&type=Date)](https://www.star-history.com/#sihuangtech/ponymail-mobile&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Snake-Konginchrist/ponymail-mobile&type=Date)](https://www.star-history.com/#Snake-Konginchrist/ponymail-mobile&Date)
 
 ## 开源协议
 
-本项目采用 **MIT License**。详见 [LICENSE](LICENSE)。
+源代码使用 [MIT 许可证](LICENSE)。小马邮箱是非官方同人项目，与 My Little Pony 权利方没有关联，也未获得其认可。角色、名称和以角色为灵感的图像（包括应用图标）不在 MIT 许可范围内。

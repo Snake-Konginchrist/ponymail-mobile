@@ -53,7 +53,7 @@ flutter pub upgrade --major-versions
 
 ### PonyMail（小马邮箱）
 
-- GitHub：`https://github.com/sihuangtech/ponymail-mobile`
+- GitHub：`https://github.com/Snake-Konginchrist/ponymail-mobile`
 - 描述：🐴 PonyMail - A beautiful cross-platform email client for iOS & Android. Built with Flutter.
 
 ---

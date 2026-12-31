@@ -1,24 +1,44 @@
-# PonyMail Mobile
+<p align="center"><img src="assets/pony.png" width="112" alt="PonyMail icon"></p>
 
-English | [简体中文](README_zh-CN.md)
+<h1 align="center">PonyMail Mobile</h1>
 
-[![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?logo=flutter&logoColor=white)](https://flutter.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+<p align="center"><b>All your mailboxes in one friendly inbox, on Android and iOS.</b></p>
 
-PonyMail Mobile is a Flutter email client for Android and iOS. It brings multiple accounts into one inbox and supports local caching, attachment management, and bulk actions.
+<p align="center">English | <a href="README_zh-CN.md">简体中文</a></p>
+
+<p align="center">
+  <a href="https://flutter.dev"><img alt="Flutter" src="https://img.shields.io/badge/Flutter-%2302569B.svg?logo=flutter&logoColor=white"></a>
+  <img alt="Platforms: Android and iOS" src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS-blue.svg">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+</p>
+
+PonyMail Mobile brings school, work and personal mail together. It signs in to each mailbox over standard IMAP and SMTP, so you can read, search and reply from one app instead of installing one for every provider.
+
+## Why PonyMail
+
+- **One inbox for every account.** See new mail from all your accounts together, or switch to a single account and its folders.
+- **Works with standard mail.** Add any mailbox that accepts an IMAP password or app password. One tap fills in the servers for common providers, and you can always enter your own.
+- **No PonyMail server.** The app connects straight to your mail providers. Passwords are kept in the system's secure storage, and mail is cached on your phone.
+- **Built for everyday mail.** Drafts save as you write, replies stay in the right conversation, and bulk actions clear a busy inbox quickly.
+- **Open source, in two languages.** The app and its documentation are available in English and Simplified Chinese.
 
 ## Features
 
-- Multi-account management with secure credential storage
-- IMAP / SMTP account setup with automatic configuration discovery
-- Unified inbox and multi-folder browsing
-- Local email cache backed by Drift / SQLite
-- HTML email rendering
-- Attachment download, opening, caching, and cleanup
-- Scheduled sending and recovery of scheduled-send queues
-- Entry points for real-time sync and notification preferences
-- Multi-select email lists with bulk move, delete, read/unread, and star actions
-- English and Simplified Chinese localization
+- Unified inbox, folders with unread counts, and local plus server search
+- Mark as read, star, move and delete, one message at a time or in bulk
+- New mail through IMAP IDLE with notifications while the app is running
+- Compose with attachments, simple formatting, per-account signatures and scheduled sending
+- HTML messages, and attachment download, opening and cache cleanup
+- Light and dark themes that follow the system
+
+## Good to know
+
+- **Sign-in:** OAuth is not supported yet, so providers that require it can't be added.
+- **When the app is closed:** new mail isn't fetched, and scheduled mail is sent the next time you open the app.
+- **Message list:** each folder shows its 50 newest messages. Use search to find older ones.
+- **Not available yet:** forward, reply all, quoting the original message, and marking a message read when you open it.
+- **Remote images:** images in HTML messages load automatically, which can tell the sender that you opened the message.
+- **Releases:** there are no store builds yet. The Android release build still uses a debug signing key and must be re-signed before you distribute it.
 
 ## Tech Stack
 
@@ -41,7 +61,7 @@ lib/
 ├── core/            # Constants, themes, extensions, and shared utilities
 ├── data/            # Data layer: databases, models, repositories, and services
 │   ├── database/    # Drift tables, mappings, and database access
-│   ├── datasources/ # Local and remote data sources
+│   ├── datasources/ # Remote data sources
 │   ├── models/      # Freezed/JSON models
 │   ├── repositories/
 │   └── services/
@@ -56,7 +76,7 @@ lib/
 - **Home / Inbox** — Provides a unified inbox, account and folder switching, and bulk-action entry points.
 - **Email Detail** — Renders HTML message bodies and handles attachment download, opening, and cache hits.
 - **Compose** — Supports attachments, HTML content editing, and scheduled sending.
-- **Settings** — Centralizes account, notification, background-sync, scheduled-queue, and cache settings.
+- **Settings** — Centralizes account, notification, real-time sync, scheduled-queue, and cache settings.
 
 ## Getting Started
 
@@ -65,7 +85,7 @@ lib/
 Set up Flutter and the toolchain for your target platform. Run `flutter doctor -v` to check the setup.
 
 ```bash
-git clone https://github.com/sihuangtech/ponymail-mobile.git
+git clone https://github.com/Snake-Konginchrist/ponymail-mobile.git
 cd ponymail-mobile
 flutter pub get
 ```
@@ -107,10 +127,18 @@ flutter test
 - Email protocol functionality is provided by `enough_mail`, while local persistence uses Drift.
 - UI and state management are primarily organized under `lib/presentation`; data reads and writes are centralized under `lib/data`.
 
+## Related project
+
+[PonyMail Desktop](https://github.com/Snake-Konginchrist/ponymail-desktop) is a separate client for macOS and Windows.
+
+## Contributing
+
+Bug reports and pull requests are welcome. Run `flutter analyze` and `flutter test` before you send a change, and remove passwords, message contents and personal addresses from anything you post.
+
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=sihuangtech/ponymail-mobile&type=Date)](https://www.star-history.com/#sihuangtech/ponymail-mobile&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Snake-Konginchrist/ponymail-mobile&type=Date)](https://www.star-history.com/#Snake-Konginchrist/ponymail-mobile&Date)
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+The source code is released under the [MIT License](LICENSE). PonyMail is an unofficial fan-made project and is not affiliated with or endorsed by the owners of My Little Pony. Characters, names and character-inspired artwork, including the app icon, are not covered by the MIT License.
