@@ -137,6 +137,10 @@ flutter test
 
 Bug reports and pull requests are welcome. Run `flutter analyze` and `flutter test` before you send a change, and remove passwords, message contents and personal addresses from anything you post.
 
+## Changelog
+
+See the [changelog](CHANGELOG.md) for what is in each version.
+
 ## Support the project
 
 Pony Mail is free and open source. If it helps you, you can support its development on [Ko-fi](https://ko-fi.com/snakekongin) or [Buy Me a Coffee](https://www.buymeacoffee.com/snakekongin): select a badge below, then choose an amount and pay on the page that opens. If you use WeChat, you can also scan the appreciation code. A star also helps other people find the project.

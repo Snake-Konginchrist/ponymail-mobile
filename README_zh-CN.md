@@ -142,6 +142,10 @@ flutter test
 
 欢迎提交问题和代码。提交代码前请运行 `flutter analyze` 和 `flutter test`，公开的内容中请删除密码、邮件内容和个人邮箱地址。
 
+## 更新日志
+
+每个版本的变化见[更新日志](CHANGELOG_zh-CN.md)。
+
 ## 赞赏支持
 
 小马邮箱（Pony Mail）免费开源。如果它帮到了你，欢迎通过 [Ko-fi](https://ko-fi.com/snakekongin) 或 [Buy Me a Coffee](https://www.buymeacoffee.com/snakekongin) 赞赏：点击下面的徽章，在打开的网页里选择金额并完成支付。也可以用微信扫描赞赏码。点一颗星标也能让更多人看到它。
