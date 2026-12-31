@@ -14,6 +14,7 @@ import '../models/mailbox_model.dart';
 part 'database.g.dart';
 part 'mappers/database_decoders.dart';
 part 'mappers/database_mappers.dart';
+part 'mappers/mail_cache.dart';
 part 'tables/account_tables.dart';
 part 'tables/attachment_tables.dart';
 part 'tables/email_tables.dart';
@@ -21,10 +22,27 @@ part 'tables/mailbox_tables.dart';
 
 @DriftDatabase(tables: [Accounts, Emails, Attachments, Mailboxes])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
+
+  // 保留旧账户和缓存。部分早期版本已包含预览字段，升级前按实际列判断。
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from >= 3) return;
+      for (final table in <TableInfo>[emails, attachments]) {
+        final columns = await customSelect(
+          'PRAGMA table_info(${table.actualTableName})',
+        ).get();
+        final names = columns.map((row) => row.read<String>('name')).toSet();
+        for (final column in table.$columns) {
+          if (!names.contains(column.$name)) await m.addColumn(table, column);
+        }
+      }
+    },
+  );
 
   Future<List<AccountModel>> getAccountModels() async {
     final rows = await select(accounts).get();
@@ -56,6 +74,7 @@ class AppDatabase extends _$AppDatabase {
   }) async {
     final normalized = '%${queryText.toLowerCase()}%';
     final query = select(emails)
+      ..where((tbl) => tbl.isDeleted.equals(false))
       ..where(
         (tbl) =>
             tbl.subject.lower().like(normalized) |

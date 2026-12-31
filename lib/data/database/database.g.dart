@@ -843,6 +843,18 @@ class $EmailsTable extends Emails with TableInfo<$EmailsTable, Email> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _replyToMeta = const VerificationMeta(
+    'replyTo',
+  );
+  @override
+  late final GeneratedColumn<String> replyTo = GeneratedColumn<String>(
+    'reply_to',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _toListMeta = const VerificationMeta('toList');
   @override
   late final GeneratedColumn<String> toList = GeneratedColumn<String>(
@@ -1036,6 +1048,7 @@ class $EmailsTable extends Emails with TableInfo<$EmailsTable, Email> {
     subject,
     fromName,
     fromEmail,
+    replyTo,
     toList,
     ccList,
     bccList,
@@ -1120,6 +1133,12 @@ class $EmailsTable extends Emails with TableInfo<$EmailsTable, Email> {
       );
     } else if (isInserting) {
       context.missing(_fromEmailMeta);
+    }
+    if (data.containsKey('reply_to')) {
+      context.handle(
+        _replyToMeta,
+        replyTo.isAcceptableOrUnknown(data['reply_to']!, _replyToMeta),
+      );
     }
     if (data.containsKey('to_list')) {
       context.handle(
@@ -1259,6 +1278,10 @@ class $EmailsTable extends Emails with TableInfo<$EmailsTable, Email> {
         DriftSqlType.string,
         data['${effectivePrefix}from_email'],
       )!,
+      replyTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reply_to'],
+      )!,
       toList: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}to_list'],
@@ -1337,6 +1360,7 @@ class Email extends DataClass implements Insertable<Email> {
   final String subject;
   final String fromName;
   final String fromEmail;
+  final String replyTo;
   final String toList;
   final String ccList;
   final String bccList;
@@ -1361,6 +1385,7 @@ class Email extends DataClass implements Insertable<Email> {
     required this.subject,
     required this.fromName,
     required this.fromEmail,
+    required this.replyTo,
     required this.toList,
     required this.ccList,
     required this.bccList,
@@ -1390,6 +1415,7 @@ class Email extends DataClass implements Insertable<Email> {
     map['subject'] = Variable<String>(subject);
     map['from_name'] = Variable<String>(fromName);
     map['from_email'] = Variable<String>(fromEmail);
+    map['reply_to'] = Variable<String>(replyTo);
     map['to_list'] = Variable<String>(toList);
     map['cc_list'] = Variable<String>(ccList);
     map['bcc_list'] = Variable<String>(bccList);
@@ -1420,6 +1446,7 @@ class Email extends DataClass implements Insertable<Email> {
       subject: Value(subject),
       fromName: Value(fromName),
       fromEmail: Value(fromEmail),
+      replyTo: Value(replyTo),
       toList: Value(toList),
       ccList: Value(ccList),
       bccList: Value(bccList),
@@ -1452,6 +1479,7 @@ class Email extends DataClass implements Insertable<Email> {
       subject: serializer.fromJson<String>(json['subject']),
       fromName: serializer.fromJson<String>(json['fromName']),
       fromEmail: serializer.fromJson<String>(json['fromEmail']),
+      replyTo: serializer.fromJson<String>(json['replyTo']),
       toList: serializer.fromJson<String>(json['toList']),
       ccList: serializer.fromJson<String>(json['ccList']),
       bccList: serializer.fromJson<String>(json['bccList']),
@@ -1481,6 +1509,7 @@ class Email extends DataClass implements Insertable<Email> {
       'subject': serializer.toJson<String>(subject),
       'fromName': serializer.toJson<String>(fromName),
       'fromEmail': serializer.toJson<String>(fromEmail),
+      'replyTo': serializer.toJson<String>(replyTo),
       'toList': serializer.toJson<String>(toList),
       'ccList': serializer.toJson<String>(ccList),
       'bccList': serializer.toJson<String>(bccList),
@@ -1508,6 +1537,7 @@ class Email extends DataClass implements Insertable<Email> {
     String? subject,
     String? fromName,
     String? fromEmail,
+    String? replyTo,
     String? toList,
     String? ccList,
     String? bccList,
@@ -1532,6 +1562,7 @@ class Email extends DataClass implements Insertable<Email> {
     subject: subject ?? this.subject,
     fromName: fromName ?? this.fromName,
     fromEmail: fromEmail ?? this.fromEmail,
+    replyTo: replyTo ?? this.replyTo,
     toList: toList ?? this.toList,
     ccList: ccList ?? this.ccList,
     bccList: bccList ?? this.bccList,
@@ -1558,6 +1589,7 @@ class Email extends DataClass implements Insertable<Email> {
       subject: data.subject.present ? data.subject.value : this.subject,
       fromName: data.fromName.present ? data.fromName.value : this.fromName,
       fromEmail: data.fromEmail.present ? data.fromEmail.value : this.fromEmail,
+      replyTo: data.replyTo.present ? data.replyTo.value : this.replyTo,
       toList: data.toList.present ? data.toList.value : this.toList,
       ccList: data.ccList.present ? data.ccList.value : this.ccList,
       bccList: data.bccList.present ? data.bccList.value : this.bccList,
@@ -1589,6 +1621,7 @@ class Email extends DataClass implements Insertable<Email> {
           ..write('subject: $subject, ')
           ..write('fromName: $fromName, ')
           ..write('fromEmail: $fromEmail, ')
+          ..write('replyTo: $replyTo, ')
           ..write('toList: $toList, ')
           ..write('ccList: $ccList, ')
           ..write('bccList: $bccList, ')
@@ -1618,6 +1651,7 @@ class Email extends DataClass implements Insertable<Email> {
     subject,
     fromName,
     fromEmail,
+    replyTo,
     toList,
     ccList,
     bccList,
@@ -1646,6 +1680,7 @@ class Email extends DataClass implements Insertable<Email> {
           other.subject == this.subject &&
           other.fromName == this.fromName &&
           other.fromEmail == this.fromEmail &&
+          other.replyTo == this.replyTo &&
           other.toList == this.toList &&
           other.ccList == this.ccList &&
           other.bccList == this.bccList &&
@@ -1672,6 +1707,7 @@ class EmailsCompanion extends UpdateCompanion<Email> {
   final Value<String> subject;
   final Value<String> fromName;
   final Value<String> fromEmail;
+  final Value<String> replyTo;
   final Value<String> toList;
   final Value<String> ccList;
   final Value<String> bccList;
@@ -1696,6 +1732,7 @@ class EmailsCompanion extends UpdateCompanion<Email> {
     this.subject = const Value.absent(),
     this.fromName = const Value.absent(),
     this.fromEmail = const Value.absent(),
+    this.replyTo = const Value.absent(),
     this.toList = const Value.absent(),
     this.ccList = const Value.absent(),
     this.bccList = const Value.absent(),
@@ -1721,6 +1758,7 @@ class EmailsCompanion extends UpdateCompanion<Email> {
     required String subject,
     required String fromName,
     required String fromEmail,
+    this.replyTo = const Value.absent(),
     required String toList,
     this.ccList = const Value.absent(),
     this.bccList = const Value.absent(),
@@ -1753,6 +1791,7 @@ class EmailsCompanion extends UpdateCompanion<Email> {
     Expression<String>? subject,
     Expression<String>? fromName,
     Expression<String>? fromEmail,
+    Expression<String>? replyTo,
     Expression<String>? toList,
     Expression<String>? ccList,
     Expression<String>? bccList,
@@ -1778,6 +1817,7 @@ class EmailsCompanion extends UpdateCompanion<Email> {
       if (subject != null) 'subject': subject,
       if (fromName != null) 'from_name': fromName,
       if (fromEmail != null) 'from_email': fromEmail,
+      if (replyTo != null) 'reply_to': replyTo,
       if (toList != null) 'to_list': toList,
       if (ccList != null) 'cc_list': ccList,
       if (bccList != null) 'bcc_list': bccList,
@@ -1805,6 +1845,7 @@ class EmailsCompanion extends UpdateCompanion<Email> {
     Value<String>? subject,
     Value<String>? fromName,
     Value<String>? fromEmail,
+    Value<String>? replyTo,
     Value<String>? toList,
     Value<String>? ccList,
     Value<String>? bccList,
@@ -1830,6 +1871,7 @@ class EmailsCompanion extends UpdateCompanion<Email> {
       subject: subject ?? this.subject,
       fromName: fromName ?? this.fromName,
       fromEmail: fromEmail ?? this.fromEmail,
+      replyTo: replyTo ?? this.replyTo,
       toList: toList ?? this.toList,
       ccList: ccList ?? this.ccList,
       bccList: bccList ?? this.bccList,
@@ -1874,6 +1916,9 @@ class EmailsCompanion extends UpdateCompanion<Email> {
     }
     if (fromEmail.present) {
       map['from_email'] = Variable<String>(fromEmail.value);
+    }
+    if (replyTo.present) {
+      map['reply_to'] = Variable<String>(replyTo.value);
     }
     if (toList.present) {
       map['to_list'] = Variable<String>(toList.value);
@@ -1934,6 +1979,7 @@ class EmailsCompanion extends UpdateCompanion<Email> {
           ..write('subject: $subject, ')
           ..write('fromName: $fromName, ')
           ..write('fromEmail: $fromEmail, ')
+          ..write('replyTo: $replyTo, ')
           ..write('toList: $toList, ')
           ..write('ccList: $ccList, ')
           ..write('bccList: $bccList, ')
@@ -3183,6 +3229,7 @@ typedef $$EmailsTableCreateCompanionBuilder =
       required String subject,
       required String fromName,
       required String fromEmail,
+      Value<String> replyTo,
       required String toList,
       Value<String> ccList,
       Value<String> bccList,
@@ -3209,6 +3256,7 @@ typedef $$EmailsTableUpdateCompanionBuilder =
       Value<String> subject,
       Value<String> fromName,
       Value<String> fromEmail,
+      Value<String> replyTo,
       Value<String> toList,
       Value<String> ccList,
       Value<String> bccList,
@@ -3272,6 +3320,11 @@ class $$EmailsTableFilterComposer
 
   ColumnFilters<String> get fromEmail => $composableBuilder(
     column: $table.fromEmail,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get replyTo => $composableBuilder(
+    column: $table.replyTo,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3400,6 +3453,11 @@ class $$EmailsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get replyTo => $composableBuilder(
+    column: $table.replyTo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get toList => $composableBuilder(
     column: $table.toList,
     builder: (column) => ColumnOrderings(column),
@@ -3509,6 +3567,9 @@ class $$EmailsTableAnnotationComposer
   GeneratedColumn<String> get fromEmail =>
       $composableBuilder(column: $table.fromEmail, builder: (column) => column);
 
+  GeneratedColumn<String> get replyTo =>
+      $composableBuilder(column: $table.replyTo, builder: (column) => column);
+
   GeneratedColumn<String> get toList =>
       $composableBuilder(column: $table.toList, builder: (column) => column);
 
@@ -3593,6 +3654,7 @@ class $$EmailsTableTableManager
                 Value<String> subject = const Value.absent(),
                 Value<String> fromName = const Value.absent(),
                 Value<String> fromEmail = const Value.absent(),
+                Value<String> replyTo = const Value.absent(),
                 Value<String> toList = const Value.absent(),
                 Value<String> ccList = const Value.absent(),
                 Value<String> bccList = const Value.absent(),
@@ -3617,6 +3679,7 @@ class $$EmailsTableTableManager
                 subject: subject,
                 fromName: fromName,
                 fromEmail: fromEmail,
+                replyTo: replyTo,
                 toList: toList,
                 ccList: ccList,
                 bccList: bccList,
@@ -3643,6 +3706,7 @@ class $$EmailsTableTableManager
                 required String subject,
                 required String fromName,
                 required String fromEmail,
+                Value<String> replyTo = const Value.absent(),
                 required String toList,
                 Value<String> ccList = const Value.absent(),
                 Value<String> bccList = const Value.absent(),
@@ -3667,6 +3731,7 @@ class $$EmailsTableTableManager
                 subject: subject,
                 fromName: fromName,
                 fromEmail: fromEmail,
+                replyTo: replyTo,
                 toList: toList,
                 ccList: ccList,
                 bccList: bccList,

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:open_filex/open_filex.dart';
@@ -12,17 +13,35 @@ class EmailDetailScreen extends ConsumerWidget {
 
   final int emailId;
 
+  void _showError(BuildContext context, String message) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(message)));
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final emailAsync = ref.watch(emailDetailProvider(emailId));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Email'),
-        actions: const [
-          Icon(Icons.star_outline_rounded),
-          SizedBox(width: 12),
-          Icon(Icons.more_horiz_rounded),
-          SizedBox(width: 16),
+        title: Text(context.l10n.appTitle),
+        actions: [
+          if (emailAsync.value case final email?)
+            IconButton(
+              onPressed: () async {
+                final error = await ref
+                    .read(inboxProvider.notifier)
+                    .markStarredBatch([email], !email.isStarred);
+                if (!context.mounted) return;
+                if (error != null) {
+                  _showError(context, error);
+                } else {
+                  ref.invalidate(emailDetailProvider(emailId));
+                }
+              },
+              icon: Icon(
+                email.isStarred ? Icons.star : Icons.star_outline,
+                color: email.isStarred ? Colors.amber : null,
+              ),
+            ),
         ],
       ),
       body: emailAsync.when(
@@ -91,9 +110,18 @@ class EmailDetailScreen extends ConsumerWidget {
                               email,
                               attachment,
                             );
-                            if (result.data != null) {
+                            if (!context.mounted) return;
+                            if (result.data case final path?) {
                               ref.invalidate(attachmentsProvider(email));
-                              await OpenFilex.open(result.data!);
+                              await OpenFilex.open(path);
+                            } else {
+                              _showError(
+                                context,
+                                result.failure?.message ??
+                                    context.l10n.loadingFailed(
+                                      attachment.filename,
+                                    ),
+                              );
                             }
                           },
                         ),
@@ -101,7 +129,8 @@ class EmailDetailScreen extends ConsumerWidget {
                       .toList(),
                 ),
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, stackTrace) => const SizedBox.shrink(),
+                error: (error, _) =>
+                    Text(context.l10n.loadingFailed(error.toString())),
               ),
               const SizedBox(height: 16),
               Wrap(
@@ -109,14 +138,24 @@ class EmailDetailScreen extends ConsumerWidget {
                 runSpacing: 12,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: () {},
+                    onPressed: email.fromEmail.isEmpty
+                        ? null
+                        : () => context.push('/compose', extra: email),
                     icon: const Icon(Icons.reply_outlined),
                     label: Text(context.l10n.reply),
                   ),
                   OutlinedButton.icon(
-                    onPressed: () => ref
-                        .read(inboxProvider.notifier)
-                        .markRead(email, !email.isRead),
+                    onPressed: () async {
+                      final error = await ref
+                          .read(inboxProvider.notifier)
+                          .markReadBatch([email], !email.isRead);
+                      if (!context.mounted) return;
+                      if (error != null) {
+                        _showError(context, error);
+                      } else {
+                        ref.invalidate(emailDetailProvider(emailId));
+                      }
+                    },
                     icon: const Icon(Icons.mark_email_unread_outlined),
                     label: Text(
                       email.isRead
@@ -125,8 +164,17 @@ class EmailDetailScreen extends ConsumerWidget {
                     ),
                   ),
                   OutlinedButton.icon(
-                    onPressed: () =>
-                        ref.read(inboxProvider.notifier).deleteEmail(email),
+                    onPressed: () async {
+                      final error = await ref
+                          .read(inboxProvider.notifier)
+                          .deleteBatch([email]);
+                      if (!context.mounted) return;
+                      if (error == null) {
+                        context.pop();
+                      } else {
+                        _showError(context, error);
+                      }
+                    },
                     icon: const Icon(Icons.delete_outline),
                     label: Text(context.l10n.delete),
                   ),

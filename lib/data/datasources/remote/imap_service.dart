@@ -2,6 +2,7 @@ import 'package:enough_mail/enough_mail.dart';
 
 import '../../../core/utils/result.dart';
 import '../../models/account_model.dart';
+import '../../services/mail_account_config.dart';
 
 class ImapService {
   Future<Result<ClientConfig>> discover(String email) async {
@@ -14,26 +15,24 @@ class ImapService {
     }
   }
 
-  Future<Result<MailClient>> connect(AccountModel account, String password) async {
+  Future<Result<MailClient>> connect(
+    AccountModel account,
+    String password,
+  ) async {
+    final client = MailClient(
+      buildMailAccount(account, password),
+      isLogEnabled: false,
+    );
     try {
-      final mailAccount = MailAccount.fromManualSettings(
-        name: account.displayName,
-        email: account.email,
-        incomingHost: account.imapHost,
-        outgoingHost: account.smtpHost,
-        password: password,
-        incomingPort: account.imapPort,
-        outgoingPort: account.smtpPort,
-        incomingSocketType:
-            account.imapSsl ? SocketType.ssl : SocketType.starttls,
-        outgoingSocketType:
-            account.smtpSsl ? SocketType.ssl : SocketType.starttls,
-      );
-      final client = MailClient(mailAccount);
-      await client.connect();
+      await client.connect().timeout(const Duration(seconds: 30));
       return Result.ok(client);
-    } catch (e) {
-      return Result.err('IMAP 连接失败: $e');
+    } catch (_) {
+      try {
+        await client.disconnect();
+      } catch (_) {
+        // 不向上层传递原始协议异常。
+      }
+      return Result.err('IMAP 连接失败');
     }
   }
 }

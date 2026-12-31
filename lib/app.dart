@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+import 'data/models/email_model.dart';
 import 'presentation/screens/compose/compose_screen.dart';
 import 'presentation/screens/email_detail/email_detail_screen.dart';
 import 'presentation/screens/home/home_screen.dart';
@@ -39,7 +39,8 @@ class PonyMailApp extends StatelessWidget {
         ),
         GoRoute(
           path: '/compose',
-          builder: (context, state) => const ComposeScreen(),
+          builder: (context, state) =>
+              ComposeScreen(reply: state.extra as EmailModel?),
         ),
         GoRoute(
           path: '/search',
@@ -70,12 +71,7 @@ class PonyMailApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       routerConfig: router,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
     );
   }
 }

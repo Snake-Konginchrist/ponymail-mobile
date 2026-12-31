@@ -1,11 +1,11 @@
-# PonyMail Client
+# PonyMail Mobile
 
 [English](README.md) | 简体中文
 
 [![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?logo=flutter&logoColor=white)](https://flutter.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-PonyMail 是一个使用 Flutter 构建的跨平台邮件客户端，面向 macOS、Windows、iOS 和 Android。项目聚焦于多账户邮件收发、统一收件箱、本地缓存、附件管理和高效率批量处理体验，在统一代码栈下提供桌面端与移动端一致的使用方式。
+PonyMail Mobile 是一款使用 Flutter 构建的 Android 和 iOS 邮件客户端。你可以在统一收件箱中管理多个账户的邮件，使用本地缓存、附件管理和批量操作功能。
 
 ## 特性
 
@@ -18,7 +18,6 @@ PonyMail 是一个使用 Flutter 构建的跨平台邮件客户端，面向 macO
 - 定时发送与计划队列恢复
 - 实时同步入口与通知偏好配置
 - 邮件列表多选、批量移动、批量删除、批量已读/未读、批量星标
-- 桌面端快捷键支持
 - 中英文国际化
 
 ## 技术栈
@@ -62,29 +61,34 @@ lib/
 - Compose
   支持附件、HTML 内容输入和计划发送。
 - Settings
-  集中管理账户、通知偏好、后台同步偏好、计划队列和缓存。
+  集中管理账户、通知偏好、实时同步偏好、计划队列和缓存。
 
 ## 快速开始
 
 ### 1. 获取依赖
 
+先配置 Flutter 和目标平台的开发工具链，运行 `flutter doctor -v` 检查环境。
+
 ```bash
-git clone https://github.com/sihuangtech/ponymail-client.git
-cd ponymail-client
+git clone https://github.com/sihuangtech/ponymail-mobile.git
+cd ponymail-mobile
 flutter pub get
 ```
 
 ### 2. 生成代码
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs
 flutter gen-l10n
+dart run build_runner build
 ```
 
 ### 3. 运行
 
+将 `DEVICE_ID` 替换为 `flutter devices` 列出的 Android 或 iOS 真机、模拟器 ID。
+
 ```bash
-flutter run
+flutter devices
+flutter run -d DEVICE_ID
 ```
 
 ### 4. 常用校验
@@ -96,14 +100,13 @@ flutter test
 
 ## 开发文档
 
-- 开发文档入口见 [flutter-development.md](flutter-development.md)
-- Android 平台见 [flutter-development-android.md](flutter-development-android.md)
-- iOS 平台见 [flutter-development-ios.md](flutter-development-ios.md)
-- macOS 平台见 [flutter-development-macos.md](flutter-development-macos.md)
-- Windows 平台见 [flutter-development-windows.md](flutter-development-windows.md)
+- [开发文档入口](flutter-development.md)
+- [Android 开发文档](flutter-development-android.md)
+- [iOS 开发文档](flutter-development-ios.md)
 
 ## 开发说明
 
+- 应用的 `pubspec.lock` 应纳入版本控制，使用 `flutter pub get` 解析依赖。
 - 本项目使用 `build_runner` 生成 Drift、Freezed 和 JSON 相关代码。
 - 国际化文案定义在 `lib/l10n/*.arb`，生成代码由 `flutter gen-l10n` 输出。
 - 邮件协议能力基于 `enough_mail`，本地数据持久化使用 Drift。
@@ -111,7 +114,7 @@ flutter test
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=sihuangtech/ponymail-client&type=Date)](https://www.star-history.com/#sihuangtech/ponymail-client&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=sihuangtech/ponymail-mobile&type=Date)](https://www.star-history.com/#sihuangtech/ponymail-mobile&Date)
 
 ## 开源协议
 

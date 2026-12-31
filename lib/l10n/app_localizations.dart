@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -212,6 +209,30 @@ abstract class AppLocalizations {
   /// **'Send'**
   String get send;
 
+  /// No description provided for @from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get from;
+
+  /// No description provided for @sendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending failed. Check your account and connection.'**
+  String get sendFailed;
+
+  /// No description provided for @confirmSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this email?'**
+  String get confirmSend;
+
+  /// No description provided for @draftSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the draft'**
+  String get draftSaveFailed;
+
   /// No description provided for @draftSaved.
   ///
   /// In en, this message translates to:
@@ -265,18 +286,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Permission request submitted'**
   String get permissionRequestSent;
-
-  /// No description provided for @backgroundSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Background sync'**
-  String get backgroundSync;
-
-  /// No description provided for @backgroundSyncHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Store your preferred background sync strategy for a future worker.'**
-  String get backgroundSyncHint;
 
   /// No description provided for @idlePush.
   ///
@@ -362,22 +371,34 @@ abstract class AppLocalizations {
   /// **'Password'**
   String get password;
 
+  /// No description provided for @passwordUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to keep your password. Enter it again when changing servers.'**
+  String get passwordUnchanged;
+
+  /// No description provided for @appPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an app-specific password if two-step verification is enabled.'**
+  String get appPasswordHint;
+
   /// No description provided for @autoDiscoverSettings.
   ///
   /// In en, this message translates to:
-  /// **'Auto-discover settings'**
+  /// **'Fill missing settings'**
   String get autoDiscoverSettings;
 
   /// No description provided for @accountDiscoveryApplied.
   ///
   /// In en, this message translates to:
-  /// **'Applied server settings'**
+  /// **'Matched a server preset'**
   String get accountDiscoveryApplied;
 
   /// No description provided for @accountDiscoveryGuessApplied.
   ///
   /// In en, this message translates to:
-  /// **'Applied guessed server settings'**
+  /// **'Suggested settings based on the email domain'**
   String get accountDiscoveryGuessApplied;
 
   /// No description provided for @accountDiscoveryInvalidEmail.
@@ -392,17 +413,23 @@ abstract class AppLocalizations {
   /// **'Server settings'**
   String get serverSettings;
 
-  /// No description provided for @useSslForImap.
+  /// No description provided for @serverHost.
   ///
   /// In en, this message translates to:
-  /// **'Use SSL for IMAP'**
-  String get useSslForImap;
+  /// **'Server'**
+  String get serverHost;
 
-  /// No description provided for @useSslForSmtp.
+  /// No description provided for @serverPort.
   ///
   /// In en, this message translates to:
-  /// **'Use SSL for SMTP'**
-  String get useSslForSmtp;
+  /// **'Port'**
+  String get serverPort;
+
+  /// No description provided for @encryption.
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption'**
+  String get encryption;
 
   /// No description provided for @requiredField.
   ///
@@ -512,17 +539,11 @@ abstract class AppLocalizations {
   /// **'Last error'**
   String get lastError;
 
-  /// No description provided for @signatureDefault.
+  /// No description provided for @folders.
   ///
   /// In en, this message translates to:
-  /// **'Sent from PonyMail'**
-  String get signatureDefault;
-
-  /// No description provided for @previewPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Select an email to preview'**
-  String get previewPlaceholder;
+  /// **'Folders'**
+  String get folders;
 
   /// No description provided for @loadingFailed.
   ///
@@ -535,12 +556,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No cached mail yet'**
   String get emptyInbox;
-
-  /// No description provided for @sampleHtmlTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Rendered HTML email'**
-  String get sampleHtmlTitle;
 
   /// No description provided for @reply.
   ///

@@ -66,6 +66,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get send => '发送';
 
   @override
+  String get from => '发件人';
+
+  @override
+  String get sendFailed => '发送失败，请检查邮箱配置和网络。';
+
+  @override
+  String get confirmSend => '确认发送这封邮件？';
+
+  @override
+  String get draftSaveFailed => '草稿保存失败';
+
+  @override
   String get draftSaved => '草稿已自动保存';
 
   @override
@@ -91,12 +103,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get permissionRequestSent => '已发起权限请求';
-
-  @override
-  String get backgroundSync => '后台同步';
-
-  @override
-  String get backgroundSyncHint => '保存后台同步策略偏好，供后续后台任务接入。';
 
   @override
   String get idlePush => 'IDLE / 推送同步';
@@ -141,13 +147,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get password => '密码';
 
   @override
-  String get autoDiscoverSettings => '自动发现配置';
+  String get passwordUnchanged => '留空保留原密码。更换服务器时请重新输入。';
 
   @override
-  String get accountDiscoveryApplied => '已应用服务器配置';
+  String get appPasswordHint => '启用二次验证后，请使用客户端专用密码。';
 
   @override
-  String get accountDiscoveryGuessApplied => '已应用推测配置';
+  String get autoDiscoverSettings => '自动填充空白项';
+
+  @override
+  String get accountDiscoveryApplied => '已匹配服务器预设';
+
+  @override
+  String get accountDiscoveryGuessApplied => '已根据邮箱域名推测配置';
 
   @override
   String get accountDiscoveryInvalidEmail => '请先输入有效邮箱地址';
@@ -156,10 +168,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get serverSettings => '服务器设置';
 
   @override
-  String get useSslForImap => 'IMAP 使用 SSL';
+  String get serverHost => '服务器';
 
   @override
-  String get useSslForSmtp => 'SMTP 使用 SSL';
+  String get serverPort => '端口';
+
+  @override
+  String get encryption => '加密方式';
 
   @override
   String get requiredField => '此项不能为空';
@@ -218,10 +233,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lastError => '最近错误';
 
   @override
-  String get signatureDefault => 'Sent from PonyMail';
-
-  @override
-  String get previewPlaceholder => '选择一封邮件进行预览';
+  String get folders => '文件夹';
 
   @override
   String loadingFailed(Object error) {
@@ -230,9 +242,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get emptyInbox => '还没有缓存邮件';
-
-  @override
-  String get sampleHtmlTitle => 'HTML 邮件渲染示例';
 
   @override
   String get reply => '回复';

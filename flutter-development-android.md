@@ -1,59 +1,46 @@
-# Flutter Android 开发文档
+# PonyMail Mobile Android 开发文档
 
-本文聚焦 PonyMail Android 平台的命令行开发、调试与构建流程。
+以下命令在 `ponymail-mobile` 根目录执行。通用检查与测试见[移动端开发文档](flutter-development.md)。
 
 ## 1. 前置准备
 
-确认 Flutter 与 Android 工具链可用：
+配置 Flutter、Android SDK 和 JDK 17，确保能在终端调用 Android SDK Platform-Tools 中的 `adb`。连接真机或启动模拟器后检查环境：
 
 ```bash
 flutter doctor -v
-flutter config --enable-android
 flutter devices
 adb devices
 ```
 
-安装项目依赖：
+获取依赖并生成代码：
 
 ```bash
 flutter pub get
-```
-
-如果模型、数据库或国际化有变更，先执行：
-
-```bash
-dart run build_runner build --delete-conflicting-outputs
 flutter gen-l10n
+dart run build_runner build
 ```
 
 ## 2. 运行与调试
 
-在当前默认设备运行：
+将 `ANDROID_ID` 替换为 `flutter devices` 列出的 Android 设备 ID。以下命令会构建、安装并启动调试版：
 
 ```bash
-flutter run
+flutter run -d ANDROID_ID --debug
 ```
 
-指定设备运行：
+在真机上按需选择性能分析或发布模式：
 
 ```bash
-flutter run -d <android_device_id>
-```
-
-不同模式运行：
-
-```bash
-flutter run -d <android_device_id> --debug
-flutter run -d <android_device_id> --profile
-flutter run -d <android_device_id> --release
+flutter run -d ANDROID_ID --profile
+flutter run -d ANDROID_ID --release
 ```
 
 查看日志与附加调试：
 
 ```bash
-flutter logs
-flutter attach
-adb logcat
+flutter logs -d ANDROID_ID
+flutter attach -d ANDROID_ID
+adb -s ANDROID_ID logcat
 ```
 
 ## 3. 构建
@@ -76,24 +63,22 @@ flutter build apk --release
 flutter build appbundle --release
 ```
 
-如果需要直接走 Gradle：
+首次构建优先使用上述 Flutter 命令。仓库不跟踪 Gradle Wrapper 脚本和 JAR；待 Flutter 补齐这些文件后，也可直接调用 Gradle：
 
 ```bash
-cd android
-./gradlew assembleDebug
-./gradlew assembleRelease
-./gradlew bundleRelease
-cd ..
+(cd android && ./gradlew assembleDebug assembleRelease bundleRelease)
 ```
 
-## 4. 构建产物
+## 4. 安装 APK
 
-常见输出目录：
+将 `ANDROID_ID` 替换为 `adb devices` 中状态为 `device` 的序列号。构建完成后，按需选择一个 APK 安装：
 
 ```bash
-build/app/outputs/flutter-apk/
-build/app/outputs/bundle/release/
+adb -s ANDROID_ID install -r build/app/outputs/flutter-apk/app-debug.apk
+adb -s ANDROID_ID install -r build/app/outputs/flutter-apk/app-release.apk
 ```
+
+App Bundle 输出到 `build/app/outputs/bundle/release/app-release.aab`，不能直接用 `adb install` 安装。
 
 ## 5. 说明
 

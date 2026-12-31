@@ -1,14 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/extensions/build_context_x.dart';
 import '../../../data/models/app_preferences.dart';
 import '../../providers/account_provider.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/cache_provider.dart';
-import '../../providers/scheduled_send_provider.dart';
+import 'scheduled_queue_list.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -17,7 +16,6 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = ref.watch(accountProvider).value ?? const [];
     final preferencesAsync = ref.watch(appPreferencesProvider);
-    final scheduledAsync = ref.watch(scheduledSendProvider);
     final cacheAsync = ref.watch(attachmentCacheProvider);
     final preferences = preferencesAsync.value ?? const AppPreferences();
     return Scaffold(
@@ -139,18 +137,6 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           SwitchListTile(
-            title: Text(context.l10n.backgroundSync),
-            subtitle: Text(context.l10n.backgroundSyncHint),
-            value: preferences.backgroundSyncEnabled,
-            onChanged: preferencesAsync.isLoading
-                ? null
-                : (value) => ref
-                      .read(appPreferencesProvider.notifier)
-                      .savePreferences(
-                        preferences.copyWith(backgroundSyncEnabled: value),
-                      ),
-          ),
-          SwitchListTile(
             title: Text(context.l10n.idlePush),
             subtitle: Text(context.l10n.idlePushHint),
             value: preferences.idlePushEnabled,
@@ -174,63 +160,13 @@ class SettingsScreen extends ConsumerWidget {
                         preferences.copyWith(restoreScheduledSends: value),
                       ),
           ),
-          ListTile(
-            title: Text(context.l10n.signature),
-            subtitle: Text(context.l10n.signatureDefault),
-          ),
           const SizedBox(height: 16),
           Text(
             context.l10n.scheduledQueue,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          scheduledAsync.when(
-            data: (tasks) {
-              if (tasks.isEmpty) {
-                return ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(context.l10n.noScheduledEmails),
-                  subtitle: Text(context.l10n.scheduledQueueHint),
-                );
-              }
-              return Column(
-                children: tasks
-                    .map(
-                      (task) => Card(
-                        child: ListTile(
-                          title: Text(
-                            task.request.subject.isEmpty
-                                ? context.l10n.noSubject
-                                : task.request.subject,
-                          ),
-                          subtitle: Text(
-                            '${DateFormat.yMd().add_Hm().format(task.request.scheduledAt!.toLocal())}\n'
-                            '${task.request.to.map((item) => item.email).join(', ')}'
-                            '${task.lastError == null ? '' : '\n${context.l10n.lastError}: ${task.lastError}'}',
-                          ),
-                          isThreeLine: task.lastError != null,
-                          trailing: IconButton(
-                            onPressed: () => ref
-                                .read(scheduledSendProvider.notifier)
-                                .cancel(task.id),
-                            icon: const Icon(Icons.close),
-                            tooltip: context.l10n.cancelSchedule,
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              );
-            },
-            loading: () => const ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: LinearProgressIndicator(),
-            ),
-            error: (error, _) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(context.l10n.loadingFailed('$error')),
-            ),
-          ),
+          const ScheduledQueueList(),
           ListTile(
             title: Text(context.l10n.cache),
             subtitle: Text(

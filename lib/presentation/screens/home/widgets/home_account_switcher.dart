@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/extensions/build_context_x.dart';
@@ -7,10 +7,7 @@ import '../../../providers/account_provider.dart';
 import '../../../providers/inbox_provider.dart';
 
 class HomeAccountSwitcher extends ConsumerWidget {
-  const HomeAccountSwitcher({
-    super.key,
-    required this.accountsAsync,
-  });
+  const HomeAccountSwitcher({super.key, required this.accountsAsync});
 
   final AsyncValue<List<AccountModel>> accountsAsync;
 
@@ -24,11 +21,7 @@ class HomeAccountSwitcher extends ConsumerWidget {
           FilterChip(
             selected: ref.watch(selectedAccountIdProvider) == null,
             label: Text(context.l10n.allInboxes),
-            onSelected: (_) {
-              ref.read(accountProvider.notifier).selectAccount(null);
-              ref.invalidate(inboxProvider);
-              ref.invalidate(mailboxProvider);
-            },
+            onSelected: (_) => openMailbox(ref, null),
           ),
           const SizedBox(width: 10),
           ...accounts.map(
@@ -41,11 +34,7 @@ class HomeAccountSwitcher extends ConsumerWidget {
                   radius: 10,
                 ),
                 label: Text(account.displayName),
-                onSelected: (_) {
-                  ref.read(accountProvider.notifier).selectAccount(account.id);
-                  ref.invalidate(inboxProvider);
-                  ref.invalidate(mailboxProvider);
-                },
+                onSelected: (_) => openMailbox(ref, account.id),
               ),
             ),
           ),

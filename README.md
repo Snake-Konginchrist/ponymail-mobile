@@ -1,11 +1,11 @@
-# PonyMail Client
+# PonyMail Mobile
 
 English | [简体中文](README_zh-CN.md)
 
 [![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?logo=flutter&logoColor=white)](https://flutter.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-PonyMail is a cross-platform email client built with Flutter for macOS, Windows, iOS, and Android. It focuses on multi-account email management, a unified inbox, local caching, attachment handling, and efficient bulk actions while delivering a consistent experience across desktop and mobile platforms.
+PonyMail Mobile is a Flutter email client for Android and iOS. It brings multiple accounts into one inbox and supports local caching, attachment management, and bulk actions.
 
 ## Features
 
@@ -18,7 +18,6 @@ PonyMail is a cross-platform email client built with Flutter for macOS, Windows,
 - Scheduled sending and recovery of scheduled-send queues
 - Entry points for real-time sync and notification preferences
 - Multi-select email lists with bulk move, delete, read/unread, and star actions
-- Desktop keyboard shortcuts
 - English and Simplified Chinese localization
 
 ## Tech Stack
@@ -63,23 +62,28 @@ lib/
 
 ### 1. Install dependencies
 
+Set up Flutter and the toolchain for your target platform. Run `flutter doctor -v` to check the setup.
+
 ```bash
-git clone https://github.com/sihuangtech/ponymail-client.git
-cd ponymail-client
+git clone https://github.com/sihuangtech/ponymail-mobile.git
+cd ponymail-mobile
 flutter pub get
 ```
 
 ### 2. Generate code
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs
 flutter gen-l10n
+dart run build_runner build
 ```
 
 ### 3. Run the app
 
+Replace `DEVICE_ID` with the ID of an Android or iOS device, Android emulator, or iOS simulator listed by `flutter devices`.
+
 ```bash
-flutter run
+flutter devices
+flutter run -d DEVICE_ID
 ```
 
 ### 4. Run checks
@@ -94,11 +98,10 @@ flutter test
 - [Development overview](flutter-development.md)
 - [Android development](flutter-development-android.md)
 - [iOS development](flutter-development-ios.md)
-- [macOS development](flutter-development-macos.md)
-- [Windows development](flutter-development-windows.md)
 
 ## Development Notes
 
+- Keep the app's `pubspec.lock` under version control. Use `flutter pub get` to resolve dependencies.
 - This project uses `build_runner` to generate Drift, Freezed, and JSON-related code.
 - Localized copy is defined in `lib/l10n/*.arb`; generated code is produced with `flutter gen-l10n`.
 - Email protocol functionality is provided by `enough_mail`, while local persistence uses Drift.
@@ -106,7 +109,7 @@ flutter test
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=sihuangtech/ponymail-client&type=Date)](https://www.star-history.com/#sihuangtech/ponymail-client&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=sihuangtech/ponymail-mobile&type=Date)](https://www.star-history.com/#sihuangtech/ponymail-mobile&Date)
 
 ## License
 

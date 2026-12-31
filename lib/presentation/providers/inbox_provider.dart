@@ -1,84 +1,53 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/utils/result.dart';
 import '../../data/models/attachment_model.dart';
 import '../../data/models/email_model.dart';
 import '../../data/models/mailbox_model.dart';
 import '../../data/models/search_result_model.dart';
+import '../../data/repositories/mail_repository.dart';
 import 'account_provider.dart';
 import 'app_providers.dart';
 
-class SelectedMailboxNotifier extends Notifier<String?> {
-  @override
-  String? build() => null;
-
-  void select(String? path) => state = path;
-}
-
-class SelectedEmailsNotifier extends Notifier<Map<int, EmailModel>> {
-  @override
-  Map<int, EmailModel> build() => <int, EmailModel>{};
-
-  void toggle(EmailModel email) {
-    final next = {...state};
-    if (next.containsKey(email.id)) {
-      next.remove(email.id);
-    } else {
-      next[email.id] = email;
-    }
-    state = next;
-  }
-
-  void clear() => state = <int, EmailModel>{};
-
-  void replaceAll(Iterable<EmailModel> emails) {
-    state = {for (final email in emails) email.id: email};
-  }
-
-  void upsertVisible(Iterable<EmailModel> emails) {
-    final next = {...state};
-    for (final email in emails) {
-      if (next.containsKey(email.id)) {
-        next[email.id] = email;
-      }
-    }
-    state = next;
-  }
-}
-
-final selectedMailboxProvider =
-    NotifierProvider<SelectedMailboxNotifier, String?>(
-      SelectedMailboxNotifier.new,
-    );
-
-final selectedEmailsProvider =
-    NotifierProvider<SelectedEmailsNotifier, Map<int, EmailModel>>(
-      SelectedEmailsNotifier.new,
-    );
+part 'inbox_selection.dart';
 
 class InboxNotifier extends AsyncNotifier<List<EmailModel>> {
+  bool _refreshing = false;
+  bool _refreshAgain = false;
+
   @override
   Future<List<EmailModel>> build() async {
     final repository = ref.watch(mailRepositoryProvider);
     final currentAccount = ref.watch(currentAccountProvider);
     final accounts = ref.watch(accountProvider).value ?? const [];
-    final selectedMailbox = ref.watch(selectedMailboxProvider);
+    final path = ref.watch(selectedMailboxProvider) ?? 'INBOX';
     if (currentAccount == null) {
-      if (accounts.isNotEmpty) {
-        for (final account in accounts) {
-          await repository.syncInbox(
-            account,
-            mailboxPath: selectedMailbox ?? 'INBOX',
-          );
-        }
+      if (accounts.isEmpty) return const [];
+      String? error;
+      var failures = 0;
+      for (final account in accounts) {
+        final sync = await repository.syncInbox(account);
+        if (sync.isSuccess) continue;
+        failures++;
+        error = sync.failure?.message;
       }
-      final result = await repository.getInboxEmails();
-      return result.data ?? const <EmailModel>[];
+      final cached = (await repository.getInboxEmails()).data ?? const [];
+      // 全部账户都同步失败且没有缓存时，不能显示成“没有邮件”。
+      if (cached.isEmpty && failures == accounts.length) {
+        throw Exception(error);
+      }
+      return cached;
     }
-    final sync = await repository.syncInbox(
-      currentAccount,
-      mailboxPath: selectedMailbox ?? 'INBOX',
+    final sync = await repository.syncInbox(currentAccount, mailboxPath: path);
+    if (sync.data != null) return sync.data!;
+    final cached = await repository.getInboxEmails(
+      accountId: currentAccount.id,
+      mailboxPath: path,
     );
-    return sync.data ?? const <EmailModel>[];
+    if (cached.data?.isNotEmpty == true) return cached.data!;
+    throw Exception(sync.failure?.message);
   }
 
   Future<void> refreshInbox() async {
@@ -86,88 +55,84 @@ class InboxNotifier extends AsyncNotifier<List<EmailModel>> {
     state = await AsyncValue.guard(build);
   }
 
-  Future<void> markRead(EmailModel email, bool read) async {
-    final repository = ref.read(mailRepositoryProvider);
-    await repository.markRead(email, read);
-    await refreshInbox();
+  /// 收到新邮件时在后台更新，不清空正在浏览的列表。连续到达的邮件合并处理。
+  Future<void> refreshQuietly() async {
+    if (_refreshing) {
+      _refreshAgain = true;
+      return;
+    }
+    _refreshing = true;
+    try {
+      do {
+        _refreshAgain = false;
+        final account = ref.read(currentAccountProvider)?.id;
+        final path = ref.read(selectedMailboxProvider);
+        final next = await AsyncValue.guard(build);
+        if (!ref.mounted) return;
+        // 期间切换了账户或文件夹时，以新页面自己的同步结果为准。
+        final same =
+            ref.read(currentAccountProvider)?.id == account &&
+            ref.read(selectedMailboxProvider) == path;
+        if (same && next.hasValue) state = next;
+      } while (_refreshAgain);
+    } finally {
+      _refreshing = false;
+    }
   }
 
-  Future<void> deleteEmail(EmailModel email) async {
-    final repository = ref.read(mailRepositoryProvider);
-    await repository.deleteEmail(email);
-    await refreshInbox();
-  }
-
-  Future<void> moveEmail(EmailModel email, MailboxModel target) async {
-    final repository = ref.read(mailRepositoryProvider);
-    await repository.moveEmail(email, target);
-    await refreshInbox();
-  }
-
-  Future<void> markStarred(EmailModel email, bool starred) async {
-    final repository = ref.read(mailRepositoryProvider);
-    await repository.markStarred(email, starred);
-    await refreshInbox();
-  }
-
-  Future<String?> markReadBatch(List<EmailModel> emails, bool read) async {
+  /// 逐封处理，遇到失败立即停止并返回原因。成功的部分已生效，因此总要刷新。
+  Future<String?> _applyBatch(
+    List<EmailModel> emails,
+    Future<Result<void>> Function(MailRepository repository, EmailModel email)
+    action,
+  ) async {
+    String? error;
     try {
       final repository = ref.read(mailRepositoryProvider);
       for (final email in emails) {
-        await repository.markRead(email, read);
+        final result = await action(repository, email);
+        if (result.isSuccess) continue;
+        error = result.failure?.message ?? '邮件操作失败';
+        break;
       }
       await refreshInbox();
-      return null;
     } catch (e) {
-      return '批量更新已读状态失败: $e';
+      error = '邮件操作失败: $e';
     }
+    return error;
   }
+
+  Future<String?> markReadBatch(List<EmailModel> emails, bool read) =>
+      _applyBatch(
+        emails,
+        (repository, email) => repository.markRead(email, read),
+      );
+
+  Future<String?> markStarredBatch(List<EmailModel> emails, bool starred) =>
+      _applyBatch(
+        emails,
+        (repository, email) => repository.markStarred(email, starred),
+      );
 
   Future<String?> deleteBatch(List<EmailModel> emails) async {
-    try {
-      final repository = ref.read(mailRepositoryProvider);
-      for (final email in emails) {
-        await repository.deleteEmail(email);
-      }
-      await refreshInbox();
-      ref.read(selectedEmailsProvider.notifier).clear();
-      return null;
-    } catch (e) {
-      return '批量删除失败: $e';
-    }
+    final error = await _applyBatch(
+      emails,
+      (repository, email) => repository.deleteEmail(email),
+    );
+    if (error == null) ref.read(selectedEmailsProvider.notifier).clear();
+    return error;
   }
 
   Future<String?> moveBatch(
     List<EmailModel> emails,
     MailboxModel target,
   ) async {
-    try {
-      final repository = ref.read(mailRepositoryProvider);
-      for (final email in emails) {
-        await repository.moveEmail(email, target);
-      }
-      await refreshInbox();
-      ref.read(selectedEmailsProvider.notifier).clear();
-      return null;
-    } catch (e) {
-      return '批量移动失败: $e';
-    }
-  }
-
-  Future<String?> markStarredBatch(
-    List<EmailModel> emails,
-    bool starred,
-  ) async {
-    try {
-      final repository = ref.read(mailRepositoryProvider);
-      for (final email in emails) {
-        await repository.markStarred(email, starred);
-      }
-      await refreshInbox();
-      return null;
-    } catch (e) {
-      return '批量更新星标失败: $e';
-    }
+    final error = await _applyBatch(
+      emails,
+      (repository, email) => repository.moveEmail(email, target),
+    );
+    if (error == null) ref.read(selectedEmailsProvider.notifier).clear();
+    return error;
   }
 }
 
@@ -175,7 +140,8 @@ final inboxProvider = AsyncNotifierProvider<InboxNotifier, List<EmailModel>>(
   InboxNotifier.new,
 );
 
-final emailDetailProvider = FutureProvider.family<EmailModel, int>((
+// 退出详情页即释放，否则在列表里改过的状态再次打开时仍是旧的。
+final emailDetailProvider = FutureProvider.autoDispose.family<EmailModel, int>((
   ref,
   emailId,
 ) async {
@@ -187,20 +153,37 @@ final emailDetailProvider = FutureProvider.family<EmailModel, int>((
   return result.data!;
 });
 
+final _realtimeSyncProvider = FutureProvider<void>((ref) async {
+  final repository = ref.watch(mailRepositoryProvider);
+  final current = ref.watch(currentAccountProvider);
+  final accounts = ref.watch(accountProvider).value ?? const [];
+  final enabled = await ref.watch(
+    appPreferencesProvider.selectAsync((value) => value.idlePushEnabled),
+  );
+  if (!ref.mounted) return;
+  if (!enabled) {
+    await Future.wait(accounts.map(repository.stopRealtimeSync));
+    return;
+  }
+  for (final account in current == null ? accounts : [current]) {
+    await repository.startRealtimeSync(
+      account,
+      onNewMail: () {
+        // 切换账户后旧监听仍会保存邮件，但不再刷新当前列表。
+        if (!ref.mounted) return;
+        unawaited(ref.read(inboxProvider.notifier).refreshQuietly());
+      },
+    );
+  }
+});
+
 final mailboxProvider = FutureProvider<List<MailboxModel>>((ref) async {
   final repository = ref.watch(mailRepositoryProvider);
-  final currentAccount = ref.watch(currentAccountProvider);
-  final accounts = ref.watch(accountProvider).value ?? const [];
-  if (currentAccount != null) {
-    await repository.startRealtimeSync(currentAccount);
-  } else {
-    for (final account in accounts) {
-      await repository.startRealtimeSync(account);
-    }
-  }
-  final result = await repository.getMailboxes(
-    accountId: ref.watch(selectedAccountIdProvider),
-  );
+  final accountId = ref.watch(selectedAccountIdProvider);
+  ref.watch(_realtimeSyncProvider.future);
+  // 先展示缓存的文件夹。每次列表更新后重新读取，未读数才能跟着变化。
+  ref.watch(inboxProvider);
+  final result = await repository.getMailboxes(accountId: accountId);
   return result.data ?? const <MailboxModel>[];
 });
 
@@ -211,32 +194,38 @@ class SearchQueryNotifier extends Notifier<String> {
   void update(String value) => state = value;
 }
 
-final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(
-  SearchQueryNotifier.new,
-);
+final searchQueryProvider =
+    NotifierProvider.autoDispose<SearchQueryNotifier, String>(
+      SearchQueryNotifier.new,
+    );
 
-final searchResultProvider = FutureProvider<SearchResultModel>((ref) async {
+final searchResultProvider = FutureProvider.autoDispose<SearchResultModel>((
+  ref,
+) async {
   final repository = ref.watch(mailRepositoryProvider);
   final query = ref.watch(searchQueryProvider);
   if (query.trim().isEmpty) {
     return const SearchResultModel(localResults: [], remoteResults: []);
   }
-  final result = await repository.searchEmails(
-    query.trim(),
-    account: ref.watch(currentAccountProvider),
-  );
+  final account = ref.watch(currentAccountProvider);
+  // 等输入停顿后再查询服务器，避免每个字符都排队执行一次远程搜索。
+  await Future<void>.delayed(const Duration(milliseconds: 350));
+  if (!ref.mounted) {
+    return const SearchResultModel(localResults: [], remoteResults: []);
+  }
+  final result = await repository.searchEmails(query.trim(), account: account);
   if (!result.isSuccess || result.data == null) {
     throw Exception(result.failure?.message ?? 'search failed');
   }
   return result.data!;
 });
 
-final attachmentsProvider =
-    FutureProvider.family<List<AttachmentModel>, EmailModel>((
-      ref,
-      email,
-    ) async {
+final attachmentsProvider = FutureProvider.autoDispose
+    .family<List<AttachmentModel>, EmailModel>((ref, email) async {
       final repository = ref.watch(mailRepositoryProvider);
       final result = await repository.getAttachments(email);
+      if (!result.isSuccess) {
+        throw Exception(result.failure?.message ?? '读取附件失败');
+      }
       return result.data ?? const <AttachmentModel>[];
     });

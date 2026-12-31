@@ -24,6 +24,7 @@ _EmailModel _$EmailModelFromJson(Map<String, dynamic> json) => _EmailModel(
   subject: json['subject'] as String,
   fromName: json['fromName'] as String,
   fromEmail: json['fromEmail'] as String,
+  replyTo: json['replyTo'] as String? ?? '',
   to: (json['to'] as List<dynamic>)
       .map((e) => EmailAddressModel.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -56,6 +57,7 @@ Map<String, dynamic> _$EmailModelToJson(_EmailModel instance) =>
       'subject': instance.subject,
       'fromName': instance.fromName,
       'fromEmail': instance.fromEmail,
+      'replyTo': instance.replyTo,
       'to': instance.to,
       'cc': instance.cc,
       'bcc': instance.bcc,

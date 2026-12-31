@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../data/models/email_model.dart';
@@ -35,7 +35,9 @@ class MailListTile extends StatelessWidget {
                 backgroundColor: email.isRead
                     ? scheme.secondaryContainer
                     : scheme.primary.withValues(alpha: 0.16),
-                child: Text(sender.characters.first.toUpperCase()),
+                child: Text(
+                  (sender.characters.firstOrNull ?? '?').toUpperCase(),
+                ),
               ),
         title: Row(
           children: [

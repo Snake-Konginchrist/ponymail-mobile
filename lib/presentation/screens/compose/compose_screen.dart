@@ -1,243 +1,230 @@
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/extensions/build_context_x.dart';
-import '../../../data/models/compose_request.dart';
+import '../../../data/models/account_model.dart';
+import '../../../data/models/email_model.dart';
 import '../../providers/account_provider.dart';
 import '../../providers/compose_provider.dart';
 import '../../providers/scheduled_send_provider.dart';
+import 'compose_actions.dart';
+import 'compose_draft_controller.dart';
+import 'compose_fields.dart';
 
 class ComposeScreen extends ConsumerStatefulWidget {
-  const ComposeScreen({super.key});
+  const ComposeScreen({super.key, this.reply});
+
+  final EmailModel? reply;
 
   @override
   ConsumerState<ComposeScreen> createState() => _ComposeScreenState();
 }
 
 class _ComposeScreenState extends ConsumerState<ComposeScreen> {
-  final _toController = TextEditingController();
-  final _ccController = TextEditingController();
-  final _bccController = TextEditingController();
-  final _subjectController = TextEditingController();
-  final _bodyController = TextEditingController();
-  final List<String> _attachments = [];
-  bool _draftSaved = false;
-
-  Future<void> _pickFile() async {
-    final result = await FilePicker.platform.pickFiles(allowMultiple: true);
-    if (result == null) {
-      return;
-    }
-    setState(() {
-      _attachments.addAll(
-        result.files
-            .where((file) => file.path != null)
-            .map((file) => file.path!)
-            .toList(),
-      );
-      _draftSaved = true;
-    });
-  }
-
-  Future<void> _pickSchedule() async {
-    final now = DateTime.now();
-    final date = await showDatePicker(
-      context: context,
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 365)),
-      initialDate: now,
-    );
-    if (date == null || !mounted) {
-      return;
-    }
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(now),
-    );
-    if (time == null) {
-      return;
-    }
-    ref
-        .read(scheduledAtProvider.notifier)
-        .update(
-          DateTime(date.year, date.month, date.day, time.hour, time.minute),
-        );
-  }
-
-  void _wrapSelection(String start, String end) {
-    final selection = _bodyController.selection;
-    final text = _bodyController.text;
-    if (!selection.isValid) {
-      _bodyController.text = '$text$start$end';
-      return;
-    }
-    final selected = selection.textInside(text);
-    final replaced =
-        selection.textBefore(text) +
-        start +
-        selected +
-        end +
-        selection.textAfter(text);
-    _bodyController.value = TextEditingValue(
-      text: replaced,
-      selection: TextSelection.collapsed(
-        offset: selection.start + start.length + selected.length + end.length,
-      ),
-    );
-  }
+  late final AppLifecycleListener _lifecycle;
+  ComposeDraftController? _draft;
+  List<AccountModel> _accounts = const [];
+  bool _busy = true;
+  bool _confirming = false;
+  bool _loadFailed = false;
 
   @override
   void initState() {
     super.initState();
-    _bodyController.addListener(() {
-      if (!_draftSaved && _bodyController.text.isNotEmpty) {
-        setState(() => _draftSaved = true);
-      }
-    });
+    _lifecycle = AppLifecycleListener(onInactive: () => _draft?.flush());
+    unawaited(_open());
   }
 
   @override
   void dispose() {
-    _toController.dispose();
-    _ccController.dispose();
-    _bccController.dispose();
-    _subjectController.dispose();
-    _bodyController.dispose();
+    _lifecycle.dispose();
+    _draft?.dispose();
     super.dispose();
+  }
+
+  void _error(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  // 写信账户不改变收件箱的全局选择。先确认旧账户保存完成，再加载目标账户；
+  // 不在异步恢复期间展示可编辑的空表单，也不允许读取失败覆盖原有文件。
+  Future<void> _open([int? id]) async {
+    final old = _draft;
+    if (old != null && (_busy || old.accountId == id)) return;
+    if (old != null) FocusScope.of(context).unfocus();
+    setState(() => _busy = true);
+    try {
+      if (old != null && !await old.flush()) {
+        if (mounted) _error(context.l10n.draftSaveFailed);
+        return;
+      }
+      if (!mounted) return;
+      final accounts = await ref.read(accountProvider.future);
+      if (!mounted) return;
+      _loadFailed = false;
+      if (accounts.isEmpty) return;
+      final preferred =
+          id ?? widget.reply?.accountId ?? ref.read(currentAccountProvider)?.id;
+      final account = accounts.firstWhere(
+        (item) => item.id == preferred,
+        orElse: () => accounts.first,
+      );
+      final store = ref.read(composeDraftStoreProvider);
+      final saved = await store.load(account.id);
+      if (!mounted) return;
+      _accounts = accounts;
+      _draft = ComposeDraftController(
+        store,
+        saved ?? newComposeRequest(account.id, widget.reply),
+        ref.read(composeProvider.notifier).parseAddresses,
+        restored: saved != null,
+      );
+      old?.dispose();
+    } catch (_) {
+      if (!mounted) return;
+      _loadFailed = true;
+      if (old != null) _error(context.l10n.draftSaveFailed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _leave(ComposeDraftController draft) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final saved = await draft.flush();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (saved) {
+      Navigator.of(context).pop();
+    } else {
+      _error(context.l10n.draftSaveFailed);
+    }
+  }
+
+  Future<void> _send(DateTime? scheduledTime) async {
+    if (_busy || _confirming) return;
+    final draft = _draft!;
+    final request = draft.snapshot.copyWith(
+      scheduledAt: scheduledTime,
+      subject: draft.subject.text.trim(),
+    );
+    if (request.to.isEmpty && request.cc.isEmpty && request.bcc.isEmpty) {
+      _error('${context.l10n.to}: ${context.l10n.requiredField}');
+      return;
+    }
+    final from = _accounts.firstWhere((a) => a.id == draft.accountId);
+    FocusScope.of(context).unfocus();
+    // 等待用户决定时仅阻止重复弹窗，不提前显示发送进度。
+    _confirming = true;
+    try {
+      if (!await confirmDelivery(context, from.email, request) || !mounted) {
+        return;
+      }
+      setState(() => _busy = true);
+      // 排空防抖和在途写入，防止发送成功后旧快照又把已删除的草稿写回来。
+      if (!await draft.flush()) {
+        if (mounted) _error(context.l10n.draftSaveFailed);
+        return;
+      }
+      if (!mounted) return;
+      if (scheduledTime != null && !scheduledTime.isAfter(DateTime.now())) {
+        _error(MaterialLocalizations.of(context).invalidTimeLabel);
+        return;
+      }
+      final accepted = await ref.read(composeProvider.notifier).send(request);
+      if (!accepted) {
+        if (mounted) _error(context.l10n.sendFailed);
+        return;
+      }
+      // 清理失败不能当成发送失败，否则用户重试会重复投递。
+      try {
+        await draft.store.clear(draft.accountId);
+      } catch (_) {
+        if (mounted) _error(context.l10n.draftSaveFailed);
+      }
+      if (!mounted) return;
+      ref.invalidate(scheduledSendProvider);
+      Navigator.of(context).pop();
+    } finally {
+      _confirming = false;
+      if (mounted && _busy) setState(() => _busy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final composeState = ref.watch(composeProvider);
-    final currentAccount = ref.watch(currentAccountProvider);
-    final scheduledAt = ref.watch(scheduledAtProvider);
-    final notifier = ref.read(composeProvider.notifier);
-
+    final draft = _draft;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.writeEmail)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            controller: _toController,
-            decoration: InputDecoration(labelText: context.l10n.to),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _ccController,
-            decoration: InputDecoration(labelText: context.l10n.cc),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _bccController,
-            decoration: InputDecoration(labelText: context.l10n.bcc),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _subjectController,
-            decoration: InputDecoration(labelText: context.l10n.subject),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            children: [
-              IconButton(
-                onPressed: () => _wrapSelection('<b>', '</b>'),
-                icon: const Icon(Icons.format_bold),
-              ),
-              IconButton(
-                onPressed: () => _wrapSelection('<i>', '</i>'),
-                icon: const Icon(Icons.format_italic),
-              ),
-              IconButton(
-                onPressed: () => _wrapSelection('<ul><li>', '</li></ul>'),
-                icon: const Icon(Icons.format_list_bulleted),
-              ),
-              IconButton(
-                onPressed: () => _wrapSelection('<a href="">', '</a>'),
-                icon: const Icon(Icons.link),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _bodyController,
-            minLines: 12,
-            maxLines: 18,
-            decoration: InputDecoration(labelText: context.l10n.body),
-          ),
-          const SizedBox(height: 16),
-          if (_attachments.isNotEmpty)
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _attachments
-                  .map(
-                    (attachment) =>
-                        Chip(label: Text(attachment.split('/').last)),
-                  )
-                  .toList(),
-            ),
-          if (_draftSaved) ...[
-            const SizedBox(height: 12),
-            Text(
-              context.l10n.draftSaved,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
-          if (scheduledAt != null) ...[
-            const SizedBox(height: 12),
-            Text('${context.l10n.scheduleSend}: $scheduledAt'),
-          ],
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              TextButton.icon(
-                onPressed: _pickFile,
-                icon: const Icon(Icons.attach_file),
-                label: Text(context.l10n.addAttachment),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                onPressed: _pickSchedule,
-                icon: const Icon(Icons.schedule_send_outlined),
-                label: Text(context.l10n.scheduleSend),
-              ),
-              const Spacer(),
-              FilledButton(
-                onPressed: composeState.isLoading || currentAccount == null
-                    ? null
-                    : () async {
-                        await notifier.send(
-                          ComposeRequest(
-                            accountId: currentAccount.id,
-                            to: notifier.parseAddresses(_toController.text),
-                            cc: notifier.parseAddresses(_ccController.text),
-                            bcc: notifier.parseAddresses(_bccController.text),
-                            subject: _subjectController.text.trim(),
-                            bodyPlain: _bodyController.text,
-                            bodyHtml: _bodyController.text,
-                            attachmentPaths: _attachments,
-                            scheduledAt: scheduledAt,
+      body: draft == null
+          ? _placeholder()
+          : ListenableBuilder(
+              listenable: draft,
+              builder: (context, _) => PopScope(
+                canPop: !_busy && !draft.dirty,
+                onPopInvokedWithResult: (popped, result) {
+                  if (!popped && !_busy) unawaited(_leave(draft));
+                },
+                child: AbsorbPointer(
+                  absorbing: _busy,
+                  child: ListView(
+                    key: ObjectKey(draft),
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: context.l10n.from,
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<int>(
+                            value: draft.accountId,
+                            isExpanded: true,
+                            isDense: true,
+                            items: [
+                              for (final account in _accounts)
+                                DropdownMenuItem(
+                                  value: account.id,
+                                  child: Text(
+                                    account.email,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                            ],
+                            onChanged: (id) {
+                              if (id != null) unawaited(_open(id));
+                            },
                           ),
-                        );
-                        await ref
-                            .read(scheduledSendProvider.notifier)
-                            .refresh();
-                        if (!context.mounted) return;
-                        Navigator.of(context).pop();
-                      },
-                child: composeState.isLoading
-                    ? const SizedBox.square(
-                        dimension: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(context.l10n.send),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ComposeFields(draft: draft),
+                      ComposeActions(
+                        key: ObjectKey(draft),
+                        draft: draft,
+                        busy: _busy,
+                        onSend: _send,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ],
-          ),
-        ],
+            ),
+    );
+  }
+
+  Widget _placeholder() {
+    if (_busy) return const Center(child: CircularProgressIndicator());
+    if (!_loadFailed) return Center(child: Text(context.l10n.addAccount));
+    return Center(
+      child: TextButton.icon(
+        onPressed: _open,
+        icon: const Icon(Icons.refresh),
+        label: Text(context.l10n.draftSaveFailed),
       ),
     );
   }

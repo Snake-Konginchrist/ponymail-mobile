@@ -1,4 +1,4 @@
-# PonyMail 开发提示词 — 小马邮箱 (Codex)
+# PonyMail Mobile 开发提示词 — 小马邮箱 (Codex)
 
 > 🐴 PonyMail - A beautiful cross-platform email client built with Flutter
 
@@ -6,14 +6,16 @@
 
 ## 提示词正文
 
-你是一位资深 Flutter 工程师。请帮我从零开始构建一个跨平台邮件客户端 App，支持 macOS、Windows、iOS 和 Android 四个平台，风格类似 Spark Mail（现代、简洁、流畅）。
+你是一位资深 Flutter 工程师。请帮我从零开始构建一个跨平台邮件客户端 App，支持 iOS 和 Android 两个平台，风格类似 Spark Mail（现代、简洁、流畅）。
 
-## 初始化步骤（请最先执行）
+> 桌面端由独立的 ponymail-desktop 仓库维护。移动端只构建 iOS 和 Android。禁止写入演示账户或演示邮件。新建账户时由用户填写连接参数，只有用户点击补全时才填空白项。
+
+## 初始化步骤（仅限新工程）
 
 在当前目录执行以下命令初始化项目：
 
 ```bash
-flutter create . --project-name ponymail --org cn.skstudio --platforms ios,android,macos,windows
+flutter create . --project-name ponymail --org cn.skstudio --platforms ios,android
 ```
 
 初始化完成后，手动修改各平台的包名/Bundle ID：
@@ -22,8 +24,6 @@ flutter create . --project-name ponymail --org cn.skstudio --platforms ios,andro
 | ------ | ------ | --------- |
 | iOS | `cn.skstudio.ponymail.ios` | `ios/Runner.xcodeproj/project.pbxproj` 中的 `PRODUCT_BUNDLE_IDENTIFIER` |
 | Android | `cn.skstudio.ponymail.android` | `android/app/build.gradle` 中的 `applicationId` |
-| macOS | `cn.skstudio.ponymail.mac` | `macos/Runner.xcodeproj/project.pbxproj` 中的 `PRODUCT_BUNDLE_IDENTIFIER` |
-| Windows | `cn.skstudio.ponymail.win` | `windows/runner/Runner.rc` 中的 `CompanyName` 和 `ProductName` |
 
 创建完 `pubspec.yaml` 后，执行以下命令安装最新版本依赖：
 
@@ -53,8 +53,8 @@ flutter pub upgrade --major-versions
 
 ### PonyMail（小马邮箱）
 
-- GitHub：`https://github.com/sihuangtech/ponymail-client`
-- 描述：🐴 PonyMail - A beautiful cross-platform email client for macOS, Windows, iOS & Android. Built with Flutter.
+- GitHub：`https://github.com/sihuangtech/ponymail-mobile`
+- 描述：🐴 PonyMail - A beautiful cross-platform email client for iOS & Android. Built with Flutter.
 
 ---
 
@@ -72,16 +72,14 @@ flutter pub upgrade --major-versions
 | `enough_mail` | IMAP/POP3/SMTP 收发邮件 |
 | `flutter_riverpod` | 状态管理 |
 | `go_router` | 路由导航 |
-| `drift` + `sqlite3_flutter_libs` | 本地数据库，缓存邮件 |
+| `drift` | 本地数据库，缓存邮件 |
 | `flutter_secure_storage` | 安全存储账户密码 |
 | `flutter_widget_from_html` | 渲染 HTML 邮件正文 |
 | `flutter_local_notifications` | 本地推送通知 |
-| `cached_network_image` | 头像缓存 |
 | `intl` | 日期时间国际化 |
 | `freezed` + `json_serializable` | 数据模型 |
 | `file_picker` | 选择附件 |
 | `open_filex` | 打开附件 |
-| `share_plus` | 分享邮件 |
 
 ---
 
@@ -206,7 +204,6 @@ lib/
 
 | 平台 | 布局 |
 | ------ | ------ |
-| macOS / Windows（宽屏） | 三栏布局（账户列表 \| 邮件列表 \| 邮件详情） |
 | iPad | 两栏布局 |
 | iPhone / Android | 单栏，底部 TabBar 导航 |
 
@@ -301,7 +298,7 @@ lib/
 4. 错误处理：所有网络操作包装在 `try/catch`，错误统一用 `Either<Failure, T>` 返回
 5. 所有字符串使用 `intl` 国际化，支持中文和英文
 6. 代码注释用中文
-7. 每个文件不超过 300 行，超过则拆分
+7. 手写代码每文件不超过 250 行，单行不超过 300 字符，超过则拆分
 8. 写单元测试覆盖核心业务逻辑（Repository 层和 UseCase 层）
 
 ---

@@ -2,7 +2,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/database/database.dart';
-import '../../data/datasources/local/demo_mail_local_source.dart';
 import '../../data/datasources/remote/imap_service.dart';
 import '../../data/models/app_preferences.dart';
 import '../../data/repositories/account_repository.dart';
@@ -27,10 +26,6 @@ final secureStorageProvider = Provider<FlutterSecureStorage>(
 
 final appPreferencesServiceProvider = Provider<AppPreferencesService>(
   (ref) => AppPreferencesService(),
-);
-
-final demoMailSourceProvider = Provider<DemoMailLocalSource>(
-  (ref) => DemoMailLocalSource(),
 );
 
 final imapServiceProvider = Provider<ImapService>((ref) => ImapService());
@@ -73,14 +68,13 @@ final accountRepositoryProvider = Provider<AccountRepository>((ref) {
   return AccountRepositoryImpl(
     ref.watch(appDatabaseProvider),
     ref.watch(secureStorageProvider),
-    ref.watch(demoMailSourceProvider),
+    disconnect: ref.watch(mailRuntimeServiceProvider).disconnectAccount,
   );
 });
 
 final mailRepositoryProvider = Provider<MailRepository>((ref) {
   return MailRepositoryImpl(
     ref.watch(appDatabaseProvider),
-    ref.watch(demoMailSourceProvider),
     ref.watch(accountRepositoryProvider),
     ref.watch(mailRuntimeServiceProvider),
     ref.watch(attachmentCacheServiceProvider),
@@ -91,6 +85,7 @@ final syncInboxUseCaseProvider = Provider<SyncInboxUseCase>((ref) {
   return SyncInboxUseCase(
     ref.watch(imapServiceProvider),
     ref.watch(appDatabaseProvider),
+    ref.watch(mailMessageMapperProvider),
   );
 });
 

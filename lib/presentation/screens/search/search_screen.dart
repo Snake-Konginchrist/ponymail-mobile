@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/extensions/build_context_x.dart';
@@ -30,17 +31,23 @@ class SearchScreen extends ConsumerWidget {
                     ...result.localResults.map(
                       (item) => ListTile(
                         leading: const Icon(Icons.storage_rounded),
+                        onTap: () => context.push('/email/${item.id}'),
                         title: Text(item.subject),
                         subtitle: Text(item.fromEmail),
                       ),
                     ),
-                    ...result.remoteResults.map(
-                      (item) => ListTile(
-                        leading: const Icon(Icons.cloud_sync_outlined),
-                        title: Text(item.subject),
-                        subtitle: Text(item.fromEmail),
-                      ),
-                    ),
+                    ...result.remoteResults
+                        .where(
+                          (r) => !result.localResults.any((l) => l.id == r.id),
+                        )
+                        .map(
+                          (item) => ListTile(
+                            leading: const Icon(Icons.cloud_sync_outlined),
+                            onTap: () => context.push('/email/${item.id}'),
+                            title: Text(item.subject),
+                            subtitle: Text(item.fromEmail),
+                          ),
+                        ),
                   ],
                 ),
                 loading: () => const Center(child: CircularProgressIndicator()),

@@ -1,92 +1,83 @@
-# Flutter iOS 开发文档
+# PonyMail Mobile iOS 开发文档
 
-本文聚焦 PonyMail iOS 平台的命令行开发、调试与构建流程。
+以下命令在 `ponymail-mobile` 根目录执行。通用检查与测试见[移动端开发文档](flutter-development.md)。
 
 ## 1. 前置准备
 
-仅能在 macOS 上进行 iOS 构建与调试。
-
-确认 Flutter 与 iOS 工具链可用：
+iOS 构建与调试需要在 macOS 上配置 Flutter、Xcode 和 CocoaPods。启动 iOS 模拟器或连接真机后检查环境：
 
 ```bash
 flutter doctor -v
-flutter config --enable-ios
 flutter devices
 ```
 
-安装项目依赖：
+获取依赖并生成代码：
 
 ```bash
 flutter pub get
+flutter gen-l10n
+dart run build_runner build
 ```
 
-首次或依赖变化后建议执行：
+如需预缓存 iOS 构建工具或重新安装原生依赖，在 `flutter pub get` 之后执行：
 
 ```bash
 flutter precache --ios
-cd ios
-pod install
-cd ..
-```
-
-如果模型、数据库或国际化有变更，先执行：
-
-```bash
-dart run build_runner build --delete-conflicting-outputs
-flutter gen-l10n
+(cd ios && pod install)
 ```
 
 ## 2. 运行与调试
 
-在当前默认设备运行：
+将 `IOS_ID` 替换为 `flutter devices` 列出的 iOS 模拟器或真机 ID。以下命令会构建、安装并启动调试版：
 
 ```bash
-flutter run
+flutter run -d IOS_ID --debug
 ```
 
-指定设备运行：
+真机调试前，先在 `ios/Runner.xcworkspace` 的 Runner 目标中确认开发团队、Bundle Identifier 和签名配置。当前 Bundle Identifier 为 `cn.skstudio.ponymail.ios`。
+
+性能分析和发布模式仅用于真机：
 
 ```bash
-flutter run -d <ios_device_id>
-```
-
-不同模式运行：
-
-```bash
-flutter run -d <ios_device_id> --debug
-flutter run -d <ios_device_id> --profile
-flutter run -d <ios_device_id> --release
+flutter run -d IOS_ID --profile
+flutter run -d IOS_ID --release
 ```
 
 查看日志与附加调试：
 
 ```bash
-flutter logs
-flutter attach
+flutter logs -d IOS_ID
+flutter attach -d IOS_ID
 ```
 
-## 3. 构建
+## 3. 构建与安装
 
-构建模拟器版本：
+构建模拟器版本并安装到已启动的模拟器，将 `SIMULATOR_ID` 替换为该模拟器的 UDID：
 
 ```bash
 flutter build ios --debug --simulator
+xcrun simctl install SIMULATOR_ID build/ios/iphonesimulator/Runner.app
 ```
 
-构建 Release：
+签名配置完成后，构建 Release 并安装到指定真机。注意：`flutter install` 默认会先卸载旧版，可能清除应用本地数据。
 
 ```bash
 flutter build ios --release
+flutter install -d IOS_ID --release
 ```
 
-构建免签名 Release：
+如果只需验证编译，可跳过签名。未签名的产物不能直接安装到真机：
 
 ```bash
 flutter build ios --release --no-codesign
 ```
 
-## 4. 说明
+## 4. 归档与分发
 
-- 真实设备调试通常需要正确配置 Apple Team、Bundle Identifier 与签名证书
-- Release 构建、归档和分发前，需要先完成签名配置
-- 当 iOS 原生依赖有变化时，可重新执行 `cd ios && pod install`
+配置分发签名后，使用以下命令归档并导出 IPA：
+
+```bash
+flutter build ipa --release
+```
+
+归档位于 `build/ios/archive/`，导出成功后可在 `build/ios/ipa/` 找到 IPA。

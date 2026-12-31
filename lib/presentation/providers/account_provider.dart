@@ -18,17 +18,18 @@ final selectedAccountIdProvider =
 class AccountNotifier extends AsyncNotifier<List<AccountModel>> {
   @override
   Future<List<AccountModel>> build() async {
-    return _loadAccounts();
+    final accounts = await _loadAccounts();
+    // 只在启动时默认选中第一个账户。刷新账户列表时，空值表示用户正在看“全部收件箱”。
+    if (accounts.isNotEmpty && ref.read(selectedAccountIdProvider) == null) {
+      ref.read(selectedAccountIdProvider.notifier).select(accounts.first.id);
+    }
+    return accounts;
   }
 
   Future<List<AccountModel>> _loadAccounts() async {
     final repository = ref.watch(accountRepositoryProvider);
     final result = await repository.getAccounts();
-    final accounts = result.data ?? const <AccountModel>[];
-    if (accounts.isNotEmpty && ref.read(selectedAccountIdProvider) == null) {
-      ref.read(selectedAccountIdProvider.notifier).select(accounts.first.id);
-    }
-    return accounts;
+    return result.data ?? const <AccountModel>[];
   }
 
   Future<void> refresh() async {
@@ -36,14 +37,8 @@ class AccountNotifier extends AsyncNotifier<List<AccountModel>> {
     state = await AsyncValue.guard(_loadAccounts);
   }
 
-  Future<void> selectAccount(int? accountId) async {
+  void selectAccount(int? accountId) {
     ref.read(selectedAccountIdProvider.notifier).select(accountId);
-  }
-
-  Future<String?> getPassword(AccountModel account) async {
-    final repository = ref.read(accountRepositoryProvider);
-    final result = await repository.getPassword(account);
-    return result.data;
   }
 
   Future<String?> addAccount(AccountModel account, String password) async {

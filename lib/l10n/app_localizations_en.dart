@@ -67,6 +67,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get send => 'Send';
 
   @override
+  String get from => 'From';
+
+  @override
+  String get sendFailed => 'Sending failed. Check your account and connection.';
+
+  @override
+  String get confirmSend => 'Send this email?';
+
+  @override
+  String get draftSaveFailed => 'Could not save the draft';
+
+  @override
   String get draftSaved => 'Draft auto-saved';
 
   @override
@@ -94,13 +106,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionRequestSent => 'Permission request submitted';
-
-  @override
-  String get backgroundSync => 'Background sync';
-
-  @override
-  String get backgroundSyncHint =>
-      'Store your preferred background sync strategy for a future worker.';
 
   @override
   String get idlePush => 'IDLE / push sync';
@@ -147,13 +152,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get password => 'Password';
 
   @override
-  String get autoDiscoverSettings => 'Auto-discover settings';
+  String get passwordUnchanged =>
+      'Leave blank to keep your password. Enter it again when changing servers.';
 
   @override
-  String get accountDiscoveryApplied => 'Applied server settings';
+  String get appPasswordHint =>
+      'Use an app-specific password if two-step verification is enabled.';
 
   @override
-  String get accountDiscoveryGuessApplied => 'Applied guessed server settings';
+  String get autoDiscoverSettings => 'Fill missing settings';
+
+  @override
+  String get accountDiscoveryApplied => 'Matched a server preset';
+
+  @override
+  String get accountDiscoveryGuessApplied =>
+      'Suggested settings based on the email domain';
 
   @override
   String get accountDiscoveryInvalidEmail =>
@@ -163,10 +177,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverSettings => 'Server settings';
 
   @override
-  String get useSslForImap => 'Use SSL for IMAP';
+  String get serverHost => 'Server';
 
   @override
-  String get useSslForSmtp => 'Use SSL for SMTP';
+  String get serverPort => 'Port';
+
+  @override
+  String get encryption => 'Encryption';
 
   @override
   String get requiredField => 'This field is required';
@@ -227,10 +244,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lastError => 'Last error';
 
   @override
-  String get signatureDefault => 'Sent from PonyMail';
-
-  @override
-  String get previewPlaceholder => 'Select an email to preview';
+  String get folders => 'Folders';
 
   @override
   String loadingFailed(Object error) {
@@ -239,9 +253,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyInbox => 'No cached mail yet';
-
-  @override
-  String get sampleHtmlTitle => 'Rendered HTML email';
 
   @override
   String get reply => 'Reply';

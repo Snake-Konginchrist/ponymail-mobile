@@ -9,6 +9,8 @@ class Emails extends Table {
   TextColumn get subject => text()();
   TextColumn get fromName => text().named('from_name')();
   TextColumn get fromEmail => text().named('from_email')();
+  TextColumn get replyTo =>
+      text().named('reply_to').withDefault(const Constant(''))();
   TextColumn get toList => text().named('to_list')();
   TextColumn get ccList =>
       text().named('cc_list').withDefault(const Constant('[]'))();

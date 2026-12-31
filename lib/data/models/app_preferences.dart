@@ -2,7 +2,7 @@ class AppPreferences {
   const AppPreferences({
     this.notificationsEnabled = true,
     this.backgroundSyncEnabled = false,
-    this.idlePushEnabled = false,
+    this.idlePushEnabled = true,
     this.restoreScheduledSends = true,
   });
 
@@ -40,7 +40,7 @@ class AppPreferences {
     return AppPreferences(
       notificationsEnabled: json['notificationsEnabled'] as bool? ?? true,
       backgroundSyncEnabled: json['backgroundSyncEnabled'] as bool? ?? false,
-      idlePushEnabled: json['idlePushEnabled'] as bool? ?? false,
+      idlePushEnabled: json['idlePushEnabled'] as bool? ?? true,
       restoreScheduledSends: json['restoreScheduledSends'] as bool? ?? true,
     );
   }

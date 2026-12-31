@@ -8,7 +8,10 @@ import '../models/mailbox_model.dart';
 import '../models/search_result_model.dart';
 
 abstract class MailRepository {
-  Future<Result<List<EmailModel>>> getInboxEmails({int? accountId});
+  Future<Result<List<EmailModel>>> getInboxEmails({
+    int? accountId,
+    String mailboxPath = 'INBOX',
+  });
   Future<Result<EmailModel>> getEmailDetail(int emailId);
   Future<Result<List<MailboxModel>>> getMailboxes({int? accountId});
   Future<Result<List<EmailModel>>> syncInbox(
@@ -19,7 +22,11 @@ abstract class MailRepository {
     String queryText, {
     AccountModel? account,
   });
-  Future<Result<void>> startRealtimeSync(AccountModel account);
+  Future<Result<void>> startRealtimeSync(
+    AccountModel account, {
+    void Function()? onNewMail,
+  });
+  Future<void> stopRealtimeSync(AccountModel account);
   Future<Result<void>> markRead(EmailModel email, bool read);
   Future<Result<void>> markStarred(EmailModel email, bool starred);
   Future<Result<void>> deleteEmail(EmailModel email);
@@ -32,5 +39,4 @@ abstract class MailRepository {
   Future<Result<CacheSummary>> getAttachmentCacheSummary();
   Future<Result<void>> clearAttachmentCache();
   Future<Result<void>> sendEmail(ComposeRequest request);
-  Future<Result<void>> seedDemoMailboxData();
 }

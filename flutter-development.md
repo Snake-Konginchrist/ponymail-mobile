@@ -1,53 +1,54 @@
-# PonyMail Flutter 开发文档
+# PonyMail Mobile 开发文档
 
-本文档只作为 Flutter 开发文档入口，各平台说明已经拆分为独立文件。
+本仓库仅包含 Android 和 iOS 客户端。以下命令均在 `ponymail-mobile` 根目录执行。
+
+## 平台构建与安装
+
+- [Android：运行调试、构建 APK 和 App Bundle、安装 APK](flutter-development-android.md)
+- [iOS：模拟器与真机调试、签名、构建与安装](flutter-development-ios.md)
 
 ## 通用开发命令
 
-拉取依赖：
+检查目标平台工具链并获取依赖：
 
 ```bash
+flutter doctor -v
 flutter pub get
 ```
 
-生成代码：
+保留并跟踪 Flutter 应用的 `pubspec.lock`，不要手动修改锁文件。
+
+生成国际化、数据模型和数据库代码：
 
 ```bash
-dart run build_runner build --delete-conflicting-outputs
 flutter gen-l10n
+dart run build_runner build
 ```
 
-监听生成：
+开发时可另开终端监听模型和数据库变更：
 
 ```bash
-dart run build_runner watch --delete-conflicting-outputs
+dart run build_runner watch
 ```
 
-查看设备：
+连接真机或启动模拟器，将 `DEVICE_ID` 替换为 `flutter devices` 列出的目标设备 ID：
 
 ```bash
-flutter devices
 flutter emulators
+flutter devices
+flutter run -d DEVICE_ID
 ```
 
-运行、检查与清理：
+静态检查与测试：
 
 ```bash
-flutter run -d <device_id>
 flutter analyze
 flutter test
+```
+
+仅在需要清理构建缓存时执行，之后重新生成代码：
+
+```bash
 flutter clean
 flutter pub get
 ```
-
-## 平台文档
-
-- [Flutter Android 开发文档](flutter-development-android.md)
-- [Flutter iOS 开发文档](flutter-development-ios.md)
-- [Flutter macOS 开发文档](flutter-development-macos.md)
-- [Flutter Windows 开发文档](flutter-development-windows.md)
-
-## 平台支持说明
-
-- 当前仓库已接入平台：`android`、`ios`、`macos`、`windows`
-- 当前仓库未包含：`web`、`linux`

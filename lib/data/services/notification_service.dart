@@ -11,11 +11,9 @@ class NotificationService {
 
   Future<void> initialize() async {
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const darwin = DarwinInitializationSettings();
     const settings = InitializationSettings(
       android: android,
-      iOS: darwin,
-      macOS: darwin,
+      iOS: DarwinInitializationSettings(),
     );
     await _plugin.initialize(settings: settings);
   }
@@ -29,11 +27,6 @@ class NotificationService {
     await _plugin
         .resolvePlatformSpecificImplementation<
           IOSFlutterLocalNotificationsPlugin
-        >()
-        ?.requestPermissions(alert: true, badge: true, sound: true);
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-          MacOSFlutterLocalNotificationsPlugin
         >()
         ?.requestPermissions(alert: true, badge: true, sound: true);
   }
@@ -57,7 +50,6 @@ class NotificationService {
     const details = NotificationDetails(
       android: android,
       iOS: DarwinNotificationDetails(),
-      macOS: DarwinNotificationDetails(),
     );
     await _plugin.show(
       id: id,

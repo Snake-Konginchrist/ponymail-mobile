@@ -25,6 +25,7 @@ sealed class EmailModel with _$EmailModel {
     required String subject,
     required String fromName,
     required String fromEmail,
+    @Default('') String replyTo,
     required List<EmailAddressModel> to,
     required List<EmailAddressModel> cc,
     required List<EmailAddressModel> bcc,

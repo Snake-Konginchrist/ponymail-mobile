@@ -23,6 +23,16 @@ class AutoDiscoverySettings {
 class AccountAutoDiscoveryService {
   static const Map<String, AutoDiscoverySettings> _presets =
       <String, AutoDiscoverySettings>{
+        'shanghaitech.edu.cn': AutoDiscoverySettings(
+          imapHost: 'imap.shanghaitech.edu.cn',
+          imapPort: 993,
+          imapSsl: true,
+          smtpHost: 'smtp.shanghaitech.edu.cn',
+          smtpPort: 465,
+          smtpSsl: true,
+          source: 'Domain preset',
+          isExactMatch: true,
+        ),
         'gmail.com': AutoDiscoverySettings(
           imapHost: 'imap.gmail.com',
           imapPort: 993,
@@ -128,7 +138,10 @@ class AccountAutoDiscoveryService {
   AutoDiscoverySettings? discover(String email) {
     final normalized = email.trim().toLowerCase();
     final atIndex = normalized.indexOf('@');
-    if (atIndex <= 0 || atIndex == normalized.length - 1) {
+    if (atIndex <= 0 ||
+        atIndex == normalized.length - 1 ||
+        normalized.lastIndexOf('@') != atIndex ||
+        normalized.contains(RegExp(r'\s'))) {
       return null;
     }
     final domain = normalized.substring(atIndex + 1);
