@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,6 +13,12 @@ import 'account_provider.dart';
 import 'app_providers.dart';
 
 part 'inbox_selection.dart';
+
+// 失败信息随本轮邮件发布，切换账户时不会残留上一轮提示。
+class IncompleteInbox extends UnmodifiableListView<EmailModel> {
+  IncompleteInbox(super.source, this.failedCount);
+  final int failedCount;
+}
 
 class InboxNotifier extends AsyncNotifier<List<EmailModel>> {
   bool _refreshing = false;
@@ -38,7 +45,7 @@ class InboxNotifier extends AsyncNotifier<List<EmailModel>> {
       if (cached.isEmpty && failures == accounts.length) {
         throw Exception(error);
       }
-      return cached;
+      return failures == 0 ? cached : IncompleteInbox(cached, failures);
     }
     final sync = await repository.syncInbox(currentAccount, mailboxPath: path);
     if (sync.data != null) return sync.data!;
@@ -51,8 +58,13 @@ class InboxNotifier extends AsyncNotifier<List<EmailModel>> {
   }
 
   Future<void> refreshInbox() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(build);
+    // 由 Riverpod 管理构建，切换账户或文件夹时旧请求自动失效。
+    ref.invalidateSelf();
+    try {
+      await future;
+    } catch (_) {
+      // 列表通过 AsyncError 展示构建错误。
+    }
   }
 
   /// 收到新邮件时在后台更新，不清空正在浏览的列表。连续到达的邮件合并处理。

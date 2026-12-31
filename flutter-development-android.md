@@ -83,5 +83,19 @@ App Bundle 输出到 `build/app/outputs/bundle/release/app-release.aab`，不能
 ## 5. 说明
 
 - Android 包名当前为 `cn.skstudio.ponymail.android`
-- 当前 `release` 构建配置仍使用 debug signing，仅适合本地验证
-- 正式发版前需要补充 keystore、签名配置和版本管理流程
+- Debug 构建不需要正式签名。所有 Release 命令（包括 APK、App Bundle 和真机运行）都需要以下环境变量，不会回退到调试签名。
+
+## 6. 正式签名与手动验证
+
+在运行命令的终端中，通过本地密钥管理工具注入以下变量，不要将密钥或密码写入仓库：
+
+| 本地环境变量 | GitHub Actions Secret | 内容 |
+| --- | --- | --- |
+| PM_KEYSTORE | PM_KEYSTORE_BASE64 | 本地为已有密钥库文件的可读绝对路径；GitHub 为该文件内容的 Base64 编码，不是路径 |
+| PM_STORE_PASSWORD | PM_STORE_PASSWORD | 密钥库密码 |
+| PM_KEY_ALIAS | PM_KEY_ALIAS | 签名密钥别名 |
+| PM_KEY_PASSWORD | PM_KEY_PASSWORD | 签名密钥密码 |
+
+在仓库 Settings → Secrets and variables → Actions 配置上述四个 Secret。仅对可信代码运行：在 Actions → Mobile verification → Run workflow 选择已审查的分支。工作流使用 Flutter 3.50.4，测试通过后并行构建。签名变量仅注入 Android 构建步骤，临时密钥库在步骤退出时删除。
+
+从该次运行的 Artifacts 下载 android-release-apk 和 ios-simulator。后者为保留应用目录结构的压缩包，仅用于模拟器，不是 IPA。工作流不创建 Release，也不上传商店。

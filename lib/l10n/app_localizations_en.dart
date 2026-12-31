@@ -28,6 +28,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allInboxes => 'All Inboxes';
 
   @override
+  String incompleteInbox(int count) {
+    return 'Sync failed for $count account(s). Some messages may be missing or out of date.';
+  }
+
+  @override
+  String get retryInbox => 'Retry';
+
+  @override
   String get inbox => 'Inbox';
 
   @override

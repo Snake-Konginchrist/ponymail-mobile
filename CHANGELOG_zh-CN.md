@@ -4,6 +4,10 @@
 
 本文件记录每个版本的重要变化。格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.1.1]
+
+统一收件箱展示同步失败数量并可重试。切换账户后忽略旧刷新结果。Android 正式版要求独立签名。
+
 ## [0.1.0] - 2027-01-01
 
 小马邮箱（Pony Mail）移动版的首个版本，支持 Android 和 iOS。

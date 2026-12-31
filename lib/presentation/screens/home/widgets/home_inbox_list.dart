@@ -19,16 +19,28 @@ class HomeInboxList extends ConsumerWidget {
     final selectionMode = selectedEmails.isNotEmpty;
     return inboxAsync.when(
       data: (mails) {
-        if (mails.isEmpty) {
+        final warning = mails is IncompleteInbox
+            ? ListTile(
+                tileColor: Theme.of(context).colorScheme.errorContainer,
+                title: Text(context.l10n.incompleteInbox(mails.failedCount)),
+                trailing: TextButton(
+                  onPressed: () =>
+                      ref.read(inboxProvider.notifier).refreshInbox(),
+                  child: Text(context.l10n.retryInbox),
+                ),
+              )
+            : null;
+        if (mails.isEmpty && warning == null) {
           return Center(child: Text(context.l10n.emptyInbox));
         }
         return RefreshIndicator(
           onRefresh: () => ref.read(inboxProvider.notifier).refreshInbox(),
           child: ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
-            itemCount: mails.length,
+            itemCount: mails.length + (warning == null ? 0 : 1),
             itemBuilder: (context, index) {
-              final email = mails[index];
+              if (warning != null && index == 0) return warning;
+              final email = mails[warning == null ? index : index - 1];
               final tile = MailListTile(
                 email: email,
                 isSelected: selectedEmails.containsKey(email.id),

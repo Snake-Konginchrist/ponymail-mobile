@@ -131,6 +131,18 @@ abstract class AppLocalizations {
   /// **'All Inboxes'**
   String get allInboxes;
 
+  /// No description provided for @incompleteInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed for {count} account(s). Some messages may be missing or out of date.'**
+  String incompleteInbox(int count);
+
+  /// No description provided for @retryInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryInbox;
+
   /// No description provided for @inbox.
   ///
   /// In en, this message translates to:

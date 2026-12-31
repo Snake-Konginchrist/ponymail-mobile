@@ -27,6 +27,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allInboxes => '统一收件箱';
 
   @override
+  String incompleteInbox(int count) {
+    return '$count 个账户同步失败，邮件可能不完整或不是最新。';
+  }
+
+  @override
+  String get retryInbox => '重试';
+
+  @override
   String get inbox => '收件箱';
 
   @override

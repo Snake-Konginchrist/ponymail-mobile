@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ponymail/core/utils/result.dart';
@@ -30,18 +32,30 @@ class _Repository implements MailRepository {
   final started = <int>[];
   void Function()? notify;
   bool fail = false;
+  int? failedId;
+  List<EmailModel> cache = [];
+  Completer<Result<List<EmailModel>>>? pending;
+  final startedRefresh = Completer<void>();
 
   @override
   Future<Result<List<EmailModel>>> syncInbox(
     AccountModel account, {
     String mailboxPath = 'INBOX',
-  }) async => fail ? Result.err('同步邮箱失败') : Result.ok([...mails]);
+  }) async {
+    if (account.id == 1 && pending != null) {
+      startedRefresh.complete();
+      return pending!.future;
+    }
+    return fail || account.id == failedId
+        ? Result.err('同步邮箱失败')
+        : Result.ok([...mails]);
+  }
 
   @override
   Future<Result<List<EmailModel>>> getInboxEmails({
     int? accountId,
     String mailboxPath = 'INBOX',
-  }) async => Result.ok(const []);
+  }) async => Result.ok(cache);
 
   @override
   Future<Result<List<MailboxModel>>> getMailboxes({int? accountId}) async =>
@@ -109,7 +123,9 @@ void main() {
         mailRepositoryProvider.overrideWithValue(repository),
         appPreferencesServiceProvider.overrideWithValue(_Preferences()),
         accountProvider.overrideWithBuild(
-          (ref, notifier) async => [testAccount().copyWith(id: 1)],
+          (ref, notifier) async => [
+            for (final id in [1, 2]) testAccount().copyWith(id: id),
+          ],
         ),
         selectedAccountIdProvider.overrideWithBuild((ref, notifier) => 1),
       ],
@@ -170,6 +186,42 @@ void main() {
     container.read(selectedAccountIdProvider.notifier).select(null);
     await settle();
     expect(container.read(inboxProvider).hasError, isTrue);
+  });
+
+  test('统一收件箱部分失败时保留邮件，空列表仍有提示，重试成功清除提示', () async {
+    await container.read(accountProvider.future);
+    container.read(selectedAccountIdProvider.notifier).select(null);
+    repository.failedId = 2;
+    repository.cache = [_mail(1)];
+    final data = await container.read(inboxProvider.future);
+    expect((data as IncompleteInbox).failedCount, 1);
+    expect(data.single.id, 1);
+    final inbox = container.read(inboxProvider.notifier);
+    repository.cache = [];
+    await inbox.refreshInbox();
+    expect(container.read(inboxProvider).requireValue, isA<IncompleteInbox>());
+    repository.failedId = null;
+    await inbox.refreshInbox();
+    expect(
+      container.read(inboxProvider).requireValue,
+      isNot(isA<IncompleteInbox>()),
+    );
+  });
+
+  test('手动刷新后切换账户，迟到的旧结果不能覆盖新列表', () async {
+    await container.read(accountProvider.future);
+    container.listen(inboxProvider, (_, _) {});
+    await container.read(inboxProvider.future);
+    repository.pending = Completer();
+    final refresh = container.read(inboxProvider.notifier).refreshInbox();
+    await repository.startedRefresh.future;
+    repository.mails[0] = _mail(2);
+    container.read(selectedAccountIdProvider.notifier).select(2);
+    expect((await container.read(inboxProvider.future)).single.id, 2);
+    repository.pending!.complete(Result.ok([_mail(1)]));
+    await refresh;
+    await container.pump();
+    expect(container.read(inboxProvider).requireValue.single.id, 2);
   });
 
   test('刷新账户列表时停留在全部收件箱', () async {

@@ -6,6 +6,8 @@
   "onboardingSubtitle": "支持自动发现，也支持手动填写 IMAP/SMTP 配置。",
   "continueToInbox": "进入收件箱",
   "allInboxes": "统一收件箱",
+  "incompleteInbox": "{count} 个账户同步失败，邮件可能不完整或不是最新。",
+  "retryInbox": "重试",
   "inbox": "收件箱",
   "search": "搜索",
   "compose": "写邮件",

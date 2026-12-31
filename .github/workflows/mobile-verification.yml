@@ -1,0 +1,84 @@
+name: Mobile verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.50.4'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - run: flutter pub get
+      - run: flutter test --no-pub
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - run: flutter pub get
+      - name: Build signed APK
+        shell: bash
+        env:
+          PM_KEYSTORE_BASE64: ${{ secrets.PM_KEYSTORE_BASE64 }}
+          PM_STORE_PASSWORD: ${{ secrets.PM_STORE_PASSWORD }}
+          PM_KEY_ALIAS: ${{ secrets.PM_KEY_ALIAS }}
+          PM_KEY_PASSWORD: ${{ secrets.PM_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${PM_KEYSTORE_BASE64:?}" "${PM_STORE_PASSWORD:?}" "${PM_KEY_ALIAS:?}" "${PM_KEY_PASSWORD:?}"
+          umask 077
+          PM_KEYSTORE=$(mktemp "$RUNNER_TEMP/ponymail.XXXXXXXX")
+          export PM_KEYSTORE
+          trap 'rm -f "$PM_KEYSTORE"' EXIT
+          printf '%s' "$PM_KEYSTORE_BASE64" | base64 --decode > "$PM_KEYSTORE"
+          unset PM_KEYSTORE_BASE64
+          test -s "$PM_KEYSTORE"
+          flutter build apk --release --no-pub
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  ios:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - run: flutter pub get
+      - run: flutter build ios --simulator --debug --no-pub
+      - run: ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app Runner-simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator
+          path: Runner-simulator.zip
+          if-no-files-found: error

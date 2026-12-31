@@ -26,11 +26,37 @@ android {
         versionName = flutter.versionName
     }
 
+    val keystore = System.getenv("PM_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { File(it) }
+    val storePass = System.getenv("PM_STORE_PASSWORD")
+    val aliasName = System.getenv("PM_KEY_ALIAS")
+    val keyPass = System.getenv("PM_KEY_PASSWORD")
+    val signingReady = keystore != null && keystore.isAbsolute && keystore.isFile &&
+        keystore.canRead() && listOf(storePass, aliasName, keyPass).none { it.isNullOrBlank() }
+
+    val production = signingConfigs.create("release") {
+        if (signingReady) {
+            storeFile = keystore
+            storePassword = storePass
+            keyAlias = aliasName
+            keyPassword = keyPass
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = production
+        }
+    }
+
+    // 只在执行正式构建时拒绝缺失的配置，不影响 IDE 同步和调试构建。
+    if (!signingReady) {
+        tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+            doFirst {
+                throw GradleException(
+                    "Release requires PM_KEYSTORE (readable absolute file path), " +
+                        "PM_STORE_PASSWORD, PM_KEY_ALIAS and PM_KEY_PASSWORD."
+                )
+            }
         }
     }
 }
