@@ -9,10 +9,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'PonyMail';
+  String get appTitle => 'Pony Mail';
 
   @override
-  String get splashTitle => 'PonyMail';
+  String get splashTitle => 'Pony Mail';
 
   @override
   String get onboardingTitle => 'Add your first mailbox';

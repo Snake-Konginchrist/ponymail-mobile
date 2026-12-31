@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/pony.png" width="112" alt="PonyMail icon"></p>
+<p align="center"><img src="assets/pony.png" width="112" alt="Pony Mail icon"></p>
 
-<h1 align="center">PonyMail Mobile</h1>
+<h1 align="center">Pony Mail Mobile</h1>
 
 <p align="center"><b>All your mailboxes in one friendly inbox, on Android and iOS.</b></p>
 
@@ -14,13 +14,13 @@
 
 ![Unified inbox, message view and dark theme, shown with sample mail](docs/images/screens.png)
 
-PonyMail Mobile brings school, work and personal mail together. It signs in to each mailbox over standard IMAP and SMTP, so you can read, search and reply from one app instead of installing one for every provider.
+Pony Mail Mobile brings school, work and personal mail together. It signs in to each mailbox over standard IMAP and SMTP, so you can read, search and reply from one app instead of installing one for every provider.
 
-## Why PonyMail
+## Why Pony Mail
 
 - **One inbox for every account.** See new mail from all your accounts together, or switch to a single account and its folders.
 - **Works with standard mail.** Add any mailbox that accepts an IMAP password or app password. One tap fills in the servers for common providers, and you can always enter your own.
-- **No PonyMail server.** The app connects straight to your mail providers. Passwords are kept in the system's secure storage, and mail is cached on your phone.
+- **No Pony Mail server.** The app connects straight to your mail providers. Passwords are kept in the system's secure storage, and mail is cached on your phone.
 - **Built for everyday mail.** Drafts save as you write, replies stay in the right conversation, and bulk actions clear a busy inbox quickly.
 - **Open source, in two languages.** The app and its documentation are available in English and Simplified Chinese.
 
@@ -131,7 +131,7 @@ flutter test
 
 ## Related project
 
-[PonyMail Desktop](https://github.com/Snake-Konginchrist/ponymail-desktop) is a separate client for macOS and Windows.
+[Pony Mail Desktop](https://github.com/Snake-Konginchrist/ponymail-desktop) is a separate client for macOS and Windows.
 
 ## Contributing
 
@@ -143,4 +143,4 @@ Bug reports and pull requests are welcome. Run `flutter analyze` and `flutter te
 
 ## License
 
-The source code is released under the [MIT License](LICENSE). PonyMail is an unofficial fan-made project and is not affiliated with or endorsed by the owners of My Little Pony. Characters, names and character-inspired artwork, including the app icon, are not covered by the MIT License.
+The source code is released under the [MIT License](LICENSE). Pony Mail is an unofficial fan-made project and is not affiliated with or endorsed by the owners of My Little Pony. Characters, names and character-inspired artwork, including the app icon, are not covered by the MIT License.

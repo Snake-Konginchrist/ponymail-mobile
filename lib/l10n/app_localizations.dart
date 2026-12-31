@@ -98,13 +98,13 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'PonyMail'**
+  /// **'Pony Mail'**
   String get appTitle;
 
   /// No description provided for @splashTitle.
   ///
   /// In en, this message translates to:
-  /// **'PonyMail'**
+  /// **'Pony Mail'**
   String get splashTitle;
 
   /// No description provided for @onboardingTitle.

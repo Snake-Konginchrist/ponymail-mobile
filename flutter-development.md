@@ -1,4 +1,4 @@
-# PonyMail Mobile 开发文档
+# Pony Mail Mobile 开发文档
 
 本仓库仅包含 Android 和 iOS 客户端。以下命令均在 `ponymail-mobile` 根目录执行。
 

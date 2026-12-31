@@ -1,4 +1,4 @@
-# PonyMail Mobile iOS 开发文档
+# Pony Mail Mobile iOS 开发文档
 
 以下命令在 `ponymail-mobile` 根目录执行。通用检查与测试见[移动端开发文档](flutter-development.md)。
 

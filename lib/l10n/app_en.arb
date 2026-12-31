@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
-  "appTitle": "PonyMail",
-  "splashTitle": "PonyMail",
+  "appTitle": "Pony Mail",
+  "splashTitle": "Pony Mail",
   "onboardingTitle": "Add your first mailbox",
   "onboardingSubtitle": "Use auto-discovery or enter IMAP/SMTP settings manually.",
   "continueToInbox": "Continue to inbox",
