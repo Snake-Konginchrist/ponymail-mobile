@@ -137,6 +137,23 @@ flutter test
 
 Bug reports and pull requests are welcome. Run `flutter analyze` and `flutter test` before you send a change, and remove passwords, message contents and personal addresses from anything you post.
 
+## Support the project
+
+Pony Mail is free and open source. If it helps you, you can support its development on [Ko-fi](https://ko-fi.com/snakekongin) or [Buy Me a Coffee](https://www.buymeacoffee.com/snakekongin): select a badge below, then choose an amount and pay on the page that opens. If you use WeChat, you can also scan the appreciation code. A star also helps other people find the project.
+
+Supporting the project is your choice, and you make the payment yourself. The app never starts a payment or charges you.
+
+<table align="center">
+  <tr>
+    <td align="center">
+      <a href="https://ko-fi.com/snakekongin"><img src="https://ko-fi.com/img/githubbutton_sm.svg" width="220" alt="Support me on Ko-fi"></a>
+      <br><br>
+      <a href="https://www.buymeacoffee.com/snakekongin"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" width="220" alt="Buy Me a Coffee"></a>
+    </td>
+    <td align="center"><img src="docs/images/wechat-reward.jpg" width="220" alt="WeChat appreciation code"></td>
+  </tr>
+</table>
+
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=Snake-Konginchrist/ponymail-mobile&type=Date)](https://www.star-history.com/#Snake-Konginchrist/ponymail-mobile&Date)

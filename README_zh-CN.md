@@ -142,6 +142,23 @@ flutter test
 
 欢迎提交问题和代码。提交代码前请运行 `flutter analyze` 和 `flutter test`，公开的内容中请删除密码、邮件内容和个人邮箱地址。
 
+## 赞赏支持
+
+小马邮箱（Pony Mail）免费开源。如果它帮到了你，欢迎通过 [Ko-fi](https://ko-fi.com/snakekongin) 或 [Buy Me a Coffee](https://www.buymeacoffee.com/snakekongin) 赞赏：点击下面的徽章，在打开的网页里选择金额并完成支付。也可以用微信扫描赞赏码。点一颗星标也能让更多人看到它。
+
+是否赞赏由你自己决定，支付也由你自己完成。应用不会发起支付或扣款。
+
+<table align="center">
+  <tr>
+    <td align="center">
+      <a href="https://ko-fi.com/snakekongin"><img src="https://ko-fi.com/img/githubbutton_sm.svg" width="220" alt="通过 Ko-fi 赞赏"></a>
+      <br><br>
+      <a href="https://www.buymeacoffee.com/snakekongin"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" width="220" alt="通过 Buy Me a Coffee 赞赏"></a>
+    </td>
+    <td align="center"><img src="docs/images/wechat-reward.jpg" width="220" alt="微信赞赏码"></td>
+  </tr>
+</table>
+
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=Snake-Konginchrist/ponymail-mobile&type=Date)](https://www.star-history.com/#Snake-Konginchrist/ponymail-mobile&Date)
