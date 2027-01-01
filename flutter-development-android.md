@@ -99,3 +99,5 @@ App Bundle 输出到 `build/app/outputs/bundle/release/app-release.aab`，不能
 在仓库 Settings → Secrets and variables → Actions 配置上述四个 Secret。仅对可信代码运行：在 Actions → Mobile verification → Run workflow 选择已审查的分支。工作流使用 Flutter 3.50.4，测试通过后并行构建。签名变量仅注入 Android 构建步骤，临时密钥库在步骤退出时删除。
 
 从该次运行的 Artifacts 下载 android-release-apk 和 ios-simulator。后者为保留应用目录结构的压缩包，仅用于模拟器，不是 IPA。工作流不创建 Release，也不上传商店。
+
+本机优先使用不纳入 Git 的 android/key.properties，字段为 storeFile、storePassword、keyAlias、keyPassword。必须沿用首版发布证书，禁止在仓库中保存密码或密钥。

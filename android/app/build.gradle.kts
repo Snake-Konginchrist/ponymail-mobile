@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -26,10 +28,16 @@ android {
         versionName = flutter.versionName
     }
 
-    val keystore = System.getenv("PM_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { File(it) }
-    val storePass = System.getenv("PM_STORE_PASSWORD")
-    val aliasName = System.getenv("PM_KEY_ALIAS")
-    val keyPass = System.getenv("PM_KEY_PASSWORD")
+    // 本机优先使用已有发布证书。CI 没有本地配置时才读取环境变量，避免混用两套密钥。
+    val keyFile = rootProject.file("key.properties")
+    val localKeys = Properties()
+    if (keyFile.isFile) keyFile.inputStream().use { localKeys.load(it) }
+    fun signingValue(key: String, env: String): String? =
+        if (keyFile.isFile) localKeys.getProperty(key) else System.getenv(env)
+    val keystore = signingValue("storeFile", "PM_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { File(it) }
+    val storePass = signingValue("storePassword", "PM_STORE_PASSWORD")
+    val aliasName = signingValue("keyAlias", "PM_KEY_ALIAS")
+    val keyPass = signingValue("keyPassword", "PM_KEY_PASSWORD")
     val signingReady = keystore != null && keystore.isAbsolute && keystore.isFile &&
         keystore.canRead() && listOf(storePass, aliasName, keyPass).none { it.isNullOrBlank() }
 

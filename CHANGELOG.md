@@ -4,13 +4,11 @@
 
 This file lists the notable changes in each version. It follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [0.1.1]
-
-Show partial sync failures in the unified inbox and discard stale refreshes after switching accounts. Android releases now require a dedicated signing key.
-
 ## [0.1.0] - 2027-01-01
 
 The first version of Pony Mail for Android and iOS.
+
+Show partial sync failures in the unified inbox and discard stale refreshes after switching accounts. Android releases now require a dedicated signing key.
 
 ### Added
 
