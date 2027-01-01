@@ -1,7 +1,15 @@
 name: Mobile verification
 
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 创建并公开新的正式版本（不覆盖旧版本）
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,7 +21,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: subosito/flutter-action@v2
@@ -21,13 +29,16 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
       - run: flutter pub get
+      - run: flutter analyze --no-pub
       - run: flutter test --no-pub
 
   android:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    environment: android-release
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-java@v4
@@ -57,17 +68,20 @@ jobs:
           unset PM_KEYSTORE_BASE64
           test -s "$PM_KEYSTORE"
           flutter build apk --release --no-pub
-      - uses: actions/upload-artifact@v4
+          verifier=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$verifier" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -F "SHA-256 digest: 52bc3090734f56fd78e3c8b8f0955bc919d6bc2d897d5786359adf01d36a3ceb"
+      - uses: actions/upload-artifact@v7
         with:
           name: android-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
 
   ios:
+    if: github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: subosito/flutter-action@v2
@@ -77,8 +91,36 @@ jobs:
       - run: flutter pub get
       - run: flutter build ios --simulator --debug --no-pub
       - run: ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app Runner-simulator.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ios-simulator
           path: Runner-simulator.zip
           if-no-files-found: error
+
+  publish:
+    needs: [android, ios]
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: android-release-apk
+      - name: 仅发布未使用的新版本号
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version=$(awk '/^version:/ {split($2,v,"[+]");print v[1]}' pubspec.yaml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/v$version")
+          jq -e --arg ref "refs/tags/v$version" 'all(.[]; .ref != $ref)' <<< "$refs"
+          apk="Pony.Mail.Mobile_${version}_android.apk"
+          mv app-release.apk "$apk"
+          sha256sum "$apk" > SHA256SUMS
+          gh release create "v$version" --target "$GITHUB_SHA" --generate-notes "$apk" SHA256SUMS

@@ -101,3 +101,5 @@ App Bundle 输出到 `build/app/outputs/bundle/release/app-release.aab`，不能
 从该次运行的 Artifacts 下载 android-release-apk 和 ios-simulator。后者为保留应用目录结构的压缩包，仅用于模拟器，不是 IPA。工作流不创建 Release，也不上传商店。
 
 本机优先使用不纳入 Git 的 android/key.properties，字段为 storeFile、storePassword、keyAlias、keyPassword。必须沿用首版发布证书，禁止在仓库中保存密码或密钥。
+
+运行 bash scripts/configure-signing.sh 配置仅 main 分支使用的 android-release 环境。推送和 PR 自动测试。Actions 手动构建时默认不发布，确认新版本号后才勾选 publish。
