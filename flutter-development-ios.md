@@ -81,3 +81,7 @@ flutter build ipa --release
 ```
 
 归档位于 `build/ios/archive/`，导出成功后可在 `build/ios/ipa/` 找到 IPA。
+
+## 云端构建
+
+在 GitHub Actions 手动运行 iOS Simulator Build。公共 CI 通过后使用 macOS 构建并上传 ios-simulator，仅用于模拟器，不依赖 Android 签名，不发布 IPA。

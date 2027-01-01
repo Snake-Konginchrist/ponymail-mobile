@@ -40,7 +40,7 @@ Pony Mail Mobile brings school, work and personal mail together. It signs in to 
 - **Message list:** each folder shows its 50 newest messages. Use search to find older ones.
 - **Not available yet:** forward, reply all, quoting the original message, and marking a message read when you open it.
 - **Remote images:** images in HTML messages load automatically, which can tell the sender that you opened the message.
-- **Releases:** No store builds yet. Debug builds need no release secrets. Android release builds require `PM_KEYSTORE` (absolute path), `PM_STORE_PASSWORD`, `PM_KEY_ALIAS` and `PM_KEY_PASSWORD`. The manual **Mobile verification** workflow uses `PM_KEYSTORE_BASE64` instead of the path and the same three other GitHub secrets. It runs Flutter 3.50.4 tests, then uploads a signed APK and an iOS simulator app as artifacts without publishing. [Setup](flutter-development-android.md)
+- **Releases:** Mobile CI runs on pushes to main and pull requests. Run Android Release or iOS Simulator Build separately. Only Android Release can publish, with explicit opt-in. [Signing](flutter-development-android.md)
 
 ## Tech Stack
 

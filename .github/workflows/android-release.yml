@@ -1,9 +1,6 @@
-name: Mobile verification
+name: Android Release
 
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       publish:
@@ -19,18 +16,7 @@ env:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-      - run: flutter pub get
-      - run: flutter analyze --no-pub
-      - run: flutter test --no-pub
+    uses: ./.github/workflows/ci.yml
 
   android:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -76,29 +62,8 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
 
-  ios:
-    if: github.event_name == 'workflow_dispatch'
-    needs: test
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-      - run: flutter pub get
-      - run: flutter build ios --simulator --debug --no-pub
-      - run: ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app Runner-simulator.zip
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ios-simulator
-          path: Runner-simulator.zip
-          if-no-files-found: error
-
   publish:
-    needs: [android, ios]
+    needs: android
     if: inputs.publish && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

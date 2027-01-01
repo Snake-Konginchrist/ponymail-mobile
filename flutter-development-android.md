@@ -96,9 +96,7 @@ App Bundle 输出到 `build/app/outputs/bundle/release/app-release.aab`，不能
 | PM_KEY_ALIAS | PM_KEY_ALIAS | 签名密钥别名 |
 | PM_KEY_PASSWORD | PM_KEY_PASSWORD | 签名密钥密码 |
 
-在仓库 Settings → Secrets and variables → Actions 配置上述四个 Secret。仅对可信代码运行：在 Actions → Mobile verification → Run workflow 选择已审查的分支。工作流使用 Flutter 3.50.4，测试通过后并行构建。签名变量仅注入 Android 构建步骤，临时密钥库在步骤退出时删除。
-
-从该次运行的 Artifacts 下载 android-release-apk 和 ios-simulator。后者为保留应用目录结构的压缩包，仅用于模拟器，不是 IPA。工作流不创建 Release，也不上传商店。
+在 Actions → Android Release → Run workflow 选择 main。公共 CI 通过后，使用 android-release 环境签名并核验证书。默认只上传 android-release-apk 产物。勾选 publish 将公开新版本，已存在的标签不会覆盖。无需等待 iOS。
 
 本机优先使用不纳入 Git 的 android/key.properties，字段为 storeFile、storePassword、keyAlias、keyPassword。必须沿用首版发布证书，禁止在仓库中保存密码或密钥。
 
